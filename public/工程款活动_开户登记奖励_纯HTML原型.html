@@ -18,6 +18,8 @@ dialog{width:min(810px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0
 .toolbar .category-highlight{padding:2px 6px;border-radius:18px;margin-inline:3px}
 .rule-box .rules{border:1px solid var(--line);background:white}
 .rule-box .rules td{vertical-align:top}
+.rule-message-preview{margin:6px 0 0;padding:6px 8px;border-left:2px solid #abb5d4;background:#f1f4fa;white-space:pre-wrap;overflow-wrap:anywhere}
+.rule-message-examples{margin-top:5px;color:var(--muted)}
 .rule-feedback{margin-right:auto;color:#236743;font-size:12px}
 .rule-feedback:empty{display:none}
 .top-actions{display:flex;white-space:nowrap}
@@ -139,8 +141,20 @@ dialog{width:min(810px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0
                 <tbody>
                   <tr><td>累计充值 ≥ 门槛</td><td>按正常提现或转入规则处理</td></tr>
                   <tr><td>累计充值 &lt; 门槛，余额 &gt; 388 元，申请金额 ≤ 当前余额 − 388 元</td><td>放行本次操作</td></tr>
-                  <tr><td>累计充值 &lt; 门槛，余额 &gt; 388 元，申请金额 &gt; 当前余额 − 388 元</td><td>拦截并弹出后台配置的提示语，同时显示本次最多可提现或转入的金额（当前余额 − 388 元）</td></tr>
-                  <tr><td>累计充值 &lt; 门槛，余额 ≤ 388 元</td><td>直接拦截并弹出后台配置的提示语</td></tr>
+                  <tr>
+                    <td>累计充值 &lt; 门槛，余额 &gt; 388 元，申请金额 &gt; 当前余额 − 388 元</td>
+                    <td>
+                      拦截并弹出后台配置的提示语，同时显示本次最多可提现或转入的金额（当前余额 − 388 元）。
+                      <blockquote class="rule-message-preview" data-rule-message-preview></blockquote>
+                      <p class="rule-message-examples">余额为 500 元时，提现追加「本次最多可提现 112.00 元。」；转入追加「本次最多可转入 112.00 元。」</p>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>累计充值 &lt; 门槛，余额 ≤ 388 元</td>
+                    <td>直接拦截并弹出后台配置的提示语。
+                      <blockquote class="rule-message-preview" data-rule-message-preview></blockquote>
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -433,6 +447,16 @@ function updateGameSubmit() {
   $('game-submit').disabled = !input.validity.valid || !(input.valueAsNumber > 0);
 }
 
+function configuredBlockMessage() {
+  return rules.message.replaceAll('{X}', String(rules.threshold));
+}
+
+function renderRuleMessagePreviews() {
+  for (const preview of document.querySelectorAll('[data-rule-message-preview]')) {
+    preview.textContent = configuredBlockMessage();
+  }
+}
+
 function runAction(key, trigger) {
   const action = actions[key];
   const amount = $(action.amount);
@@ -443,7 +467,7 @@ function runAction(key, trigger) {
   const notify = (title, message) => showPhoneNotice($(action.screen), title, message, trigger);
   const decision = checkReward($('claimed').checked, recharge.valueAsNumber, balance.valueAsNumber, rules.threshold, amount.valueAsNumber);
   if (!decision.allowed) {
-    let message = rules.message.replaceAll('{X}', String(rules.threshold));
+    let message = configuredBlockMessage();
     if (decision.available > 0) {
       const operation = key === 'withdraw' ? '提现' : '转入';
       message += `\n本次最多可${operation} ${money(decision.available / 100)} 元。`;
@@ -550,6 +574,7 @@ $('rule-form').addEventListener('submit', (event) => {
   } catch {
     $('rule-feedback').textContent = '规则已应用于当前页面';
   }
+  renderRuleMessagePreviews();
   updateDemo();
 });
 $('open-game').addEventListener('click', () => setGamePrompt(true));
@@ -617,6 +642,7 @@ for (const button of document.querySelectorAll('[data-close]')) {
 }
 renderRecords();
 populateRuleEditor();
+renderRuleMessagePreviews();
 updateDemo();
 updateWithdrawalPresets();
 </script>
