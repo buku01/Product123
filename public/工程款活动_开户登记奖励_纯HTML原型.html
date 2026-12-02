@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>工程款活动 · 开户登记奖励原型</title>
+<style>
+:root{--nav:#30334e;--purple:#3c3d5e;--line:#dedede;--muted:#6d6f79;--blue:#297edc;--mobile:#edf0f8;--mobile-ink:#415178;color:#303039;background:#fff;font:14px/1.45 Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}h1,h2,h3{font-size:inherit}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #298cff;outline-offset:2px}button,input,select,textarea{border:1px solid #c6c6ca;border-radius:3px;background:#fff}button{padding:5px 10px}input,select,textarea{padding:5px 7px;min-width:0;max-width:100%}textarea{width:100%;resize:vertical;min-height:84px}.primary,.orange{background:var(--purple);border-color:var(--purple);color:white}.orange{background:#db5b06;border-color:#db5b06}.muted,small{color:var(--muted)}.tabular{font-variant-numeric:tabular-nums}.top{color:white;background:linear-gradient(90deg,#292f48,#3b3856);display:flex;align-items:center;justify-content:space-between;min-height:43px;padding:0 14px;gap:14px}.brand{display:flex;align-items:center;gap:14px;font-size:16px}.quick{display:flex;gap:3px;color:white;font-size:14px}.quick span{padding:3px 9px;border-radius:2px;background:#e9670c}.quick span:nth-child(2){background:#76a639}.quick span:nth-child(3){background:#9560ab}.top-meta{display:flex;align-items:center;gap:12px;margin-left:auto;font-size:12px;white-space:nowrap}.top-meta strong{color:#ff948c}.top-link{color:white;text-decoration:none;padding:5px 10px;border-left:1px solid #8a89a0}.shell{display:grid;grid-template-columns:174px minmax(0,1fr);min-height:610px;border-bottom:1px solid #cfcfd5}.sidebar{background:#f2f2f2;border-right:1px solid #ceced3;color:#434343}.menu-search,.side-item{padding:8px 11px;border-bottom:1px solid #e0e0e0}.menu-search{background:white;color:#747474}.side-item{display:flex;gap:8px;align-items:center}.side-item b{width:15px;text-align:center}.side-item.active{color:#565b96;background:#fafafa;font-weight:700}.side-item.sub{padding-left:27px;background:#fafafa;font-size:13px}.side-item .chevron{margin-left:auto;color:#727272}.page-tabs{display:flex;background:#f6f7f8;border-bottom:1px solid #ddd;color:#595d8c;font-weight:700}.page-tabs span{padding:8px 24px;background:#e9edef;border-right:1px solid white}.page-tabs .selected{background:#dce5e8}.page-tabs a{margin-left:auto;padding:5px 12px;color:#007c86;text-decoration:none}.workarea{padding:14px 17px 24px}.activity-tabs{display:flex;flex-wrap:wrap;gap:1px 7px;border-bottom:1px solid #ddd;margin-bottom:16px;color:#515683}.activity-tabs span,.activity-tabs h1{padding:8px 10px;white-space:nowrap}.activity-tabs h1{border:1px solid #dadada;border-bottom-color:white;margin-bottom:-1px;border-radius:4px 4px 0 0;background:white;color:#333}.toolbar,.table-tools,.dialog-head,.dialog-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar{padding:12px 13px;background:#f4f4f4;border:1px solid #e1e1e1;border-radius:3px;font-size:13px}.toolbar label{display:flex;gap:5px;align-items:center}.toolbar input[type=search]{width:124px}.toolbar input[type=date]{width:126px}.table-tools{margin:14px 0 0}.table-tools .right{margin-left:auto}.table-tools button{font-size:13px}.summary{text-align:center;padding:7px 0 11px;font-size:13px;color:#4d4d4d}.scroll{overflow:auto;border:1px solid var(--line);border-radius:3px}table{border-collapse:collapse;width:100%;text-align:center;white-space:nowrap;font-size:12px}th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 8px}th{color:#484848;background:#fafafa}tr:last-child td{border-bottom:0}th:last-child,td:last-child{border-right:0}td small{display:block}.category{color:#7444b0}.pending{color:#b72f30}.done{color:#327253}.row-link,.text-button{padding:0;border:0;background:none;color:#454b85;font-size:inherit;text-decoration:none}.row-link:hover,.text-button:hover{text-decoration:underline}.feedback{color:#236743;font-size:12px;margin-left:auto}.feedback:empty{display:none}
+.demo{background:#f3f5f9;padding:21px clamp(14px,3vw,44px) 32px;scroll-margin-top:6px}.demo h2{font-size:17px;margin-bottom:11px}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:10px 12px;background:white;border:1px solid #dcdfe7;margin-bottom:16px}.controls label{display:flex;gap:6px;align-items:center;font-size:12px}.controls input[type=number]{width:83px}.live{color:#555d70;font-size:12px}.demo-body{max-width:1032px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.phone{position:relative;isolation:isolate;border:1px solid #d9dce6;background:#fff;color:var(--mobile-ink);min-width:0;min-height:535px;display:flex;flex-direction:column;overflow:hidden;font-size:13px}.phone-head{height:43px;background:#fcfcff;border-bottom:1px solid #e4e8f4;display:flex;align-items:center;justify-content:space-between;padding:0 11px;font-size:15px;font-weight:700}.phone-head span:first-child,.phone-head span:last-child{width:32px;font-size:12px;font-weight:400}.phone-body{padding:10px 12px;display:grid;align-content:start;gap:10px}.balance{border-radius:0 0 11px 11px;background:linear-gradient(115deg,#50b8df,#7c92e9);padding:11px;color:white}.balance strong{display:block;font-size:20px}.switch-line{display:flex;align-items:center;justify-content:space-between;gap:7px}.switch-line input{accent-color:#6d9ce9}.accounts{display:grid;grid-template-columns:1fr 1fr;gap:5px}.account[aria-pressed="true"]{border-color:#72a1e8;background:#f0f6ff}.quick-return{float:right;color:#234376;background:#d5e1fa;border-radius:20px;padding:2px 7px;font-size:10px}.soft{background:#f0f2f8;border-radius:6px;padding:8px 10px;color:#596789}.section-line{border-top:7px solid #f1f2f7;margin-inline:-12px;padding:9px 12px 0}.payment-grid,.game-grid,.venue-balances{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}.payment-grid button,.account{padding:5px 2px;min-width:0;border-color:#dbe3f4;text-align:center;color:#445477;font-size:11px}.payment-grid b{display:grid;place-items:center;margin:0 auto 3px;width:23px;height:23px;border-radius:6px;background:#5ba6e7;color:white;font-size:13px}.payment-grid button:nth-child(3n+2) b{background:#e77777}.payment-grid button:nth-child(3n) b{background:#52a792}.payment-grid button.selected{border-color:#72a1e8;background:#f0f6ff}.money-field{display:flex;gap:7px;align-items:center}.money-field input{flex:1;width:100%;border:0;border-bottom:1px solid #a7c3f0;border-radius:0}.money-field .text-button{color:#3566b8;white-space:nowrap}.preset{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.preset button{border:0;background:#eff2f9;color:#526387;padding:5px 0;font-size:11px}.mobile-primary{display:block;background:#6d9ce9;border:1px solid #6d9ce9;color:#101e3a;font-weight:700;border-radius:6px;padding:8px 14px;text-align:center}.mobile-primary:hover{background:#86adee}.phone>.mobile-primary{margin:auto auto 12px;min-width:56%}.phone-result{margin:0 12px 8px;color:#245f54;text-align:center;font-size:11px}.phone-result:empty{display:none}.lobby{background:#f8faff}.lobby-layout{display:grid;grid-template-columns:60px 1fr;gap:8px;padding:8px}.lobby-menu{display:grid;align-content:start;gap:6px}.lobby-menu span{display:block;text-align:center;padding:6px 2px;border-radius:7px;background:#e8eefb;font-size:10px}.lobby-menu .selected{background:#6fb2dc;color:#1b3657}.lobby-content h3{color:#3a6c97;background:#e2f2fb;border-radius:5px;padding:3px 6px;margin:0 0 6px}.game-grid{grid-template-columns:1fr 1fr;margin-bottom:10px}.game-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;background:#ecf3ff;border:1px solid #dce7f7;border-radius:9px;min-height:87px;padding:6px;color:#425378;font-size:11px}.game-tile b{font-size:12px}.game-tile .suit{align-self:flex-end;font-size:20px;color:#6a8bc7;line-height:1}.game-tile .enter{background:#d6e2fc;border-radius:8px;padding:1px 5px}.phone-nav{display:flex;justify-content:space-around;margin-top:auto;padding:9px 3px;background:#e7edf9;font-size:11px;color:#526c99}.route{background:#eef1f8;padding:10px 5px;text-align:center}.transfer-form{display:grid;gap:10px;justify-items:center;margin:24px 0 13px}.transfer-form .money-field{width:91%;background:#eef1f8;border-radius:22px;padding:5px 10px}.transfer-form input{background:transparent;border:0;text-align:center}.venue-balances{gap:0}.venue-balances div{padding:5px 2px;text-align:center;border-bottom:1px solid #e8ebf3;font-size:10px}.venue-balances span{display:block;margin-top:3px}.phone-shade{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:12px;background:#121a3563}.phone-shade[hidden]{display:none}.phone-dialog{width:min(100%,238px);padding:14px;background:white;box-shadow:0 6px 22px #1a2f5f35;border-radius:12px;text-align:center;display:grid;gap:9px}.phone-dialog h3{font-size:15px}.phone-buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}.phone-buttons button{font-size:12px}.phone-toast{width:min(100%,262px);padding:11px;background:#494949;color:#fff;text-align:left;box-shadow:0 3px 12px #0004;overflow-wrap:anywhere;white-space:pre-wrap}.phone-toast button{display:block;margin:7px 0 0 auto;padding:3px 7px;color:#fff;background:#494949;border-color:#a6a6a6;font-size:11px}
+dialog{width:min(810px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:1px solid #ccc;border-radius:2px;box-shadow:0 8px 22px #0003;color:#333}dialog::backdrop{background:#0005}.dialog-head{justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e5e5e5}.dialog-head h2{font-size:15px;font-weight:600}.close{border:0;font-size:22px;padding:0 4px;line-height:1;color:#656570}.dialog-body{padding:12px 16px;display:grid;gap:12px}.legacy-field{display:grid;grid-template-columns:minmax(116px,22%) minmax(0,1fr);align-items:center;gap:8px;padding-right:7%}.legacy-field>span:first-child{text-align:right}.legacy-field input[readonly]{background:#eee;color:#b75f16}.rule-box{padding:12px 10px;display:grid;gap:10px;border:1px solid #a6acc0;background:#fafbff}.rule-box .legacy-field{padding-right:0}.rule-box h3{font-size:14px;font-weight:650}.rule-box small{padding-left:calc(22% + 8px)}.rule-box .money-field input{flex:none;width:109px;border:1px solid #aaa}.rules th,.rules td{text-align:left;padding:5px 8px}.dialog-foot{justify-content:flex-end;border-top:1px solid #e5e5e5;padding:10px 16px}.detail-dialog{max-width:454px}
+@media(max-width:940px){.top-meta{display:none}.shell{grid-template-columns:140px minmax(0,1fr)}.workarea{padding-inline:10px}.table-tools .right{margin-left:0}}
+@media(max-width:690px){.top{padding-inline:9px}.brand{font-size:13px;gap:6px}.quick{display:none}.shell{grid-template-columns:1fr;min-height:0}.sidebar{display:none}.demo-body{grid-template-columns:1fr;max-width:360px}.legacy-field{grid-template-columns:1fr;padding-right:0}.legacy-field>span:first-child{text-align:left}.rule-box small{padding-left:0}}
+.rules{white-space:normal}.rules caption{text-align:left;font-weight:600;padding-bottom:5px}
+.rule-editor{margin-top:18px;border:1px solid #ccc;background:#fff;max-width:825px;scroll-margin-top:12px}
+.new-feature{outline:2px dashed #d92330;outline-offset:2px;border-radius:13px}
+.toolbar .category-highlight{padding:2px 6px;border-radius:18px;margin-inline:3px}
+.rule-box .rules{border:1px solid var(--line);background:white}
+.rule-box .rules td{vertical-align:top}
+.rule-feedback{margin-right:auto;color:#236743;font-size:12px}
+.rule-feedback:empty{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">平台管理系统 <span class="quick" aria-hidden="true"><span>⌂</span><span>▦</span><span>✎</span></span></div>
+  <div class="top-meta"><span>提现催单 <strong>0</strong></span><span>优惠大厅待审核预警（0）</span><span>异常用户列表 <strong>0</strong></span><span>挂起计时 30:00</span><span>演示管理员 ▾</span></div>
+  <a class="top-link" href="#demo">前台原型 ↓</a>
+</header>
+<div class="shell" id="backend">
+  <aside class="sidebar" aria-label="后台菜单">
+    <div class="menu-search">⌕　搜索菜单</div>
+    <div class="side-item"><b>◀</b>返水中心<span class="chevron">›</span></div>
+    <div class="side-item active"><b>◆</b>活动管理new<span class="chevron">›</span></div>
+    <div class="side-item sub active">› 活动记录new</div>
+    <div class="side-item sub">› 活动待审核预警</div>
+    <div class="side-item sub">› 发现活动管理</div>
+    <div class="side-item sub">› 活动模板管理</div>
+    <div class="side-item"><b>▣</b>邀请好友<span class="chevron">›</span></div>
+    <div class="side-item"><b>▣</b>电销管理<span class="chevron">›</span></div>
+    <div class="side-item"><b>▣</b>合营代理管理<span class="chevron">›</span></div>
+    <div class="side-item"><b>▣</b>三方游戏管理<span class="chevron">›</span></div>
+    <div class="side-item"><b>▤</b>账务中心<span class="chevron">›</span></div>
+    <div class="side-item"><b>♣</b>游戏管理<span class="chevron">›</span></div>
+    <div class="side-item"><b>✉</b>站内消息<span class="chevron">›</span></div>
+    <div class="side-item"><b>⚙</b>系统管理<span class="chevron">›</span></div>
+    <div class="side-item"><b>▦</b>统计报表<span class="chevron">›</span></div>
+  </aside>
+  <main>
+    <div class="page-tabs"><span>首页</span><span class="selected">活动记录new</span><a href="#backend" aria-label="返回后台顶部">⟳</a></div>
+    <div class="workarea">
+      <nav class="activity-tabs" aria-label="活动页签">
+        <span>活动默认页</span><span>电子娱乐盈亏送彩</span><span>激情秒秒28</span><span>季度小金库</span><span>端午节轮盘活动</span><span>CG红包接好运</span><span>黄金周打卡签到</span><span>新用户福利大放送（NEW）</span><span>世界杯邀好友闯关</span><span>虚拟币充值笔笔送new</span><span>代理周业绩分红奖励</span><span>代理月存款奖励</span><h1>工程款活动</h1>
+      </nav>
+      <form class="toolbar" id="filters">
+        <select aria-label="搜索字段" id="search-field"><option value="uid">用户UID</option><option value="user">用户名</option></select>
+        <input id="uid" type="search" aria-label="搜索关键词">
+        <label>代理身份 <select id="agent-role"><option value="">全部</option><option>合营代理</option><option>其他代理</option></select></label>
+        <label>审核状态 <select id="audit"><option value="">全部</option><option selected>待审核</option><option>已通过</option><option>已拒绝</option></select></label>
+        <label>生成时间 <input type="date" id="generated-from" value="2026-11-22"></label>
+        <label>至 <input type="date" id="generated-to" aria-label="生成结束时间"></label>
+        <label class="new-feature category-highlight">分类 <select id="category"><option value="">全部</option><option>首次登记</option><option>达标新增</option></select></label>
+        <button class="primary" type="submit">搜索</button>
+      </form>
+      <div class="table-tools">
+        <button type="button" class="primary" id="approve-selected">全部发放</button>
+        <button type="button" class="orange" id="reject-selected">全部拒绝</button>
+        <button type="button" class="primary" id="register">登记开户</button>
+        <span class="feedback" id="save-feedback" role="status"></span>
+        <button type="button" class="primary right" id="rerun">重跑数据</button>
+        <button type="button" class="primary" id="export">一键导出 CSV</button>
+        <button type="button" class="primary" id="edit-rules">编辑活动规则</button>
+      </div>
+      <div class="summary" id="record-summary" role="status"></div>
+      <div class="scroll"><table>
+        <thead><tr><th><input type="checkbox" id="select-all" aria-label="全选待审核记录"></th><th>UID/用户名/标识</th><th>代理身份</th><th title="从代理登记开户时起，截止至活动结束">统计周期 ⓘ</th><th>新增有效下级人数</th><th>新增有效下级充值总额</th><th>新增有效下级流水值总额</th><th>分类</th><th>奖励金额</th><th>生成时间</th><th>审核时间</th><th>审核人</th><th>状态</th><th>备注</th><th>操作</th></tr></thead>
+        <tbody id="records"></tbody>
+      </table></div>
+      <section class="rule-editor" id="rules-editor" aria-labelledby="rules-title">
+        <form id="rule-form">
+          <div class="dialog-head"><h2 id="rules-title" tabindex="-1">编辑活动规则</h2></div>
+          <div class="dialog-body">
+            <label class="legacy-field"><span>详情规则链接</span><input id="rule-link" type="url" placeholder="https://"></label>
+            <label class="legacy-field"><span>悬浮图链接</span><input id="float-link" type="url" placeholder="https://"></label>
+            <div class="legacy-field"><span id="activity-switch-label">活动开关</span><div role="group" aria-labelledby="activity-switch-label"><label><input type="radio" name="activity" value="on" checked> 开启</label>　<label><input type="radio" name="activity" value="off"> 关闭</label></div></div>
+            <label class="legacy-field"><span>请选择客服</span><select id="service"><option value="">请选择客服</option><option>客服一（示例）</option><option>客服二（示例）</option></select></label>
+            <label class="legacy-field"><span>流水稽核</span><input value="0" readonly></label>
+            <div class="rule-box new-feature">
+              <h3>开户登记奖励提现及转入 NG 扑克场馆判断</h3>
+              <label class="legacy-field"><span>新增下级累计充值门槛</span><span class="money-field"><input id="threshold" type="number" min="0" step="0.01" required> 元</span></label>
+              <label class="legacy-field"><span>未达条件提示语</span><textarea id="message" required maxlength="300"></textarea></label>
+              <small class="muted">从代理登记开户时起至活动结束，累计该期间新增下级在该期间内的充值。代理拥有多个身份时，合并统计。提示语中的 {X} 会替换为已保存的充值门槛。</small>
+              <table class="rules" aria-label="提现及转入 NG 扑克场馆判断">
+                <caption>提现及转入 NG 扑克场馆判断</caption>
+                <thead><tr><th>判断条件</th><th>处理结果</th></tr></thead>
+                <tbody>
+                  <tr><td>累计充值 ≥ 门槛</td><td>按正常提现或转入规则处理</td></tr>
+                  <tr><td>累计充值 &lt; 门槛，余额 &gt; 388 元，申请金额 ≤ 当前余额 − 388 元</td><td>放行本次操作</td></tr>
+                  <tr><td>累计充值 &lt; 门槛，余额 &gt; 388 元，申请金额 &gt; 当前余额 − 388 元</td><td>拦截并弹出后台配置的提示语，同时显示本次最多可提现或转入的金额（当前余额 − 388 元）</td></tr>
+                  <tr><td>累计充值 &lt; 门槛，余额 ≤ 388 元</td><td>直接拦截并弹出后台配置的提示语</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="dialog-foot"><span class="rule-feedback" id="rule-feedback" role="status"></span><button type="button" id="reset-rules">撤销修改</button><button class="primary" type="submit">保存规则</button></div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+<section class="demo" id="demo" aria-labelledby="demo-title">
+  <h2 id="demo-title">前台原型</h2>
+  <div class="controls" aria-label="模拟代理账户">
+    <label><input type="checkbox" id="claimed" checked> 已领取开户登记奖励</label>
+    <label>新增下级累计充值（元） <input type="number" id="recharge" min="0" step="0.01" value="200" required></label>
+    <label>当前代理账户余额（元） <input type="number" id="balance" min="0" step="0.01" value="300" required></label>
+    <p id="current-rule" class="live"></p>
+  </div>
+  <div class="demo-body">
+    <article class="phone" id="withdraw-screen">
+      <header class="phone-head"><span aria-hidden="true">〈</span>取款<span>教程 ⓘ</span></header>
+      <div class="phone-body">
+        <div class="balance"><span class="quick-return">⟳ 一键取回</span>主账号余额<strong class="demo-balance tabular"></strong></div>
+        <label class="soft switch-line">场馆余额明细 <input type="checkbox" id="show-withdraw-balances"></label>
+        <div id="withdraw-venue-balances" class="soft" hidden>NG 扑克　¥0.00　开元棋牌　¥0.00</div>
+        <p class="section-line">取款类型</p>
+        <div class="payment-grid" aria-label="取款类型">
+          <button type="button"><b>C</b>CGPay</button><button type="button"><b>Q</b>QQ</button><button type="button"><b>E</b>EGPay</button><button type="button"><b>₮</b>虚拟币</button>
+          <button type="button"><b>支</b>支付宝</button><button type="button" class="selected"><b>¥</b>数字人民币</button><button type="button"><b>▤</b>银行卡</button><button type="button"><b>微</b>微信</button>
+        </div>
+        <p class="section-line">取款账户</p><div class="accounts"><button type="button" class="account" aria-pressed="true">622***56　演示</button><button type="button" class="account" aria-pressed="false">622***76　演示</button></div>
+        <label class="section-line" for="withdraw-amount">取款金额</label>
+        <div class="money-field"><span>¥</span><input id="withdraw-amount" type="number" min="0.01" step="0.01" value="100" required></div>
+        <div class="preset">
+          <button type="button" data-amount="100">¥100</button><button type="button" data-amount="200">¥200</button><button type="button" data-amount="500">¥500</button><button type="button" data-amount="1000">¥1000</button>
+          <button type="button" data-amount="2000">¥2000</button><button type="button" data-amount="3000">¥3000</button><button type="button" data-amount="4000">¥4000</button><button type="button" data-amount="5000">¥5000</button>
+        </div>
+      </div>
+      <button class="mobile-primary" type="button" data-action="withdraw">确认取款</button>
+      <p class="phone-result" id="withdraw-status" role="status"></p>
+    </article>
+    <article class="phone lobby" id="game-screen">
+      <header class="phone-head"><span>大厅</span>游戏<span></span></header>
+      <div class="lobby-layout">
+        <nav class="lobby-menu" aria-label="游戏分类"><span>彩票投注</span><span>红包游戏</span><span>真人娱乐</span><span class="selected">棋牌游戏</span><span>电子游戏</span><span>捕鱼游戏</span></nav>
+        <div class="lobby-content">
+          <h3>棋牌游戏</h3>
+          <div class="game-grid"><button type="button" class="game-tile" id="open-game"><b>NG 扑克</b><span class="suit">♠</span><span class="enter">进入游戏</span></button><div class="game-tile"><b>开元棋牌</b><span class="suit">♣</span></div></div>
+          <h3>电子游艺</h3>
+          <div class="game-grid"><div class="game-tile"><b>IM 电玩</b><span class="suit">★</span></div><div class="game-tile"><b>YGG 电子</b><span class="suit">◆</span></div></div>
+          <h3>捕鱼游戏</h3>
+          <div class="game-grid"><div class="game-tile"><b>捕鱼王</b><span class="suit">≈</span></div></div>
+        </div>
+      </div>
+      <p class="phone-result" id="game-status" role="status"></p>
+      <div class="phone-nav"><span>会话</span><span>大厅</span><strong>游戏</strong><span>发现</span><span>我的</span></div>
+      <div class="phone-shade" id="game-dialog" hidden>
+        <div class="phone-dialog" role="dialog" aria-labelledby="game-title">
+          <h3 id="game-title">您即将进入 NG 扑克</h3>
+          <small>请选择转入资金或直接进入游戏</small>
+          <p class="soft">NG 扑克余额　¥0.00</p>
+          <label for="game-amount">转入金额</label>
+          <input id="game-amount" type="number" min="0.01" step="0.01" value="100" required>
+          <p>主账户余额　<strong class="demo-balance tabular"></strong></p>
+          <div class="phone-buttons"><button type="button" id="cancel-game">取消进入</button><button type="button" id="direct-entry">直接进入</button><button type="button" class="mobile-primary" data-action="game">确认转入</button></div>
+        </div>
+      </div>
+    </article>
+    <article class="phone" id="transfer-screen">
+      <header class="phone-head"><span aria-hidden="true">〈</span>场馆转账<span></span></header>
+      <div class="phone-body">
+        <label class="soft switch-line">场馆自动转账 <input type="checkbox" id="auto-transfer" disabled></label>
+        <div class="route">主账号余额　▾　　➜　　NG 扑克　▾</div>
+        <div class="transfer-form">
+          <div class="money-field"><span>¥</span><input id="transfer-amount" aria-label="转账金额" type="number" min="0.01" step="0.01" value="100" required><button type="button" class="text-button" id="transfer-all">全部</button></div>
+          <small>主账户余额　<strong class="demo-balance tabular"></strong></small>
+          <button class="mobile-primary" type="button" data-action="transfer">确认转账</button>
+        </div>
+        <div class="soft">主账号余额　<strong class="demo-balance tabular"></strong></div>
+        <div class="venue-balances"><div>IM 电玩<span>¥0.00</span></div><div>开元棋牌<span>¥0.00</span></div><div>TC 彩票<span>¥0.00</span></div><div>VR 彩票<span>¥0.00</span></div><div>NG 扑克<span>¥0.00</span></div><div>DB 电子<span>¥0.00</span></div><div>CG 电子<span>¥0.00</span></div><div>CG 红包<span>¥0.00</span></div></div>
+      </div>
+      <p class="phone-result" id="transfer-status" role="status"></p>
+    </article>
+  </div>
+</section>
+<dialog class="detail-dialog" id="detail-dialog" aria-labelledby="detail-title">
+  <div class="dialog-head"><h2 id="detail-title"></h2><button class="close" type="button" data-close aria-label="关闭">×</button></div>
+  <div class="dialog-body"><p id="detail-text"></p></div>
+  <div class="dialog-foot"><button class="primary" type="button" data-close>关闭</button></div>
+</dialog>
+<script>
+const $ = (id) => document.getElementById(id);
+const cents = (amount) => Math.round(Number(amount) * 100);
+const money = (amount) => Number(amount).toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const limit = 388;
+const storageKey = 'project-reward-prototype-rules-v1';
+const ruleVersion = 2;
+const previousDefaultMessage = '您已领取工程款活动开户登记奖励。当前新增下级累计充值未达到 {X} 元，本次操作未满足活动条件。';
+let rules = {
+  threshold: 5000,
+  message: '您已领取工程款活动开户登记奖励388。当前新增下级累计充值未达到 {X} 元，本次操作未满足活动条件',
+  ruleLink: '', floatLink: '', activity: 'on', service: ''
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (saved && Number.isFinite(saved.threshold) && saved.threshold >= 0 && typeof saved.message === 'string' && saved.message.trim()) {
+    const threshold = saved.version === undefined && saved.threshold === 500 ? rules.threshold : saved.threshold;
+    const message = saved.message === previousDefaultMessage ? rules.message : saved.message;
+    rules = {...rules, ...saved, threshold, message};
+  }
+} catch {
+  // The prototype works in memory when file storage is unavailable.
+}
+
+const records = [
+  {uid:'37315001', user:'agent_demo_01', role:'合营代理', start:'2026-12-01', end:'2026-12-08', count:0, recharge:0, turnover:0, category:'首次登记', reward:388, generated:'2026-12-01 14:36:44', audit:'待审核', notes:'测试'},
+  {uid:'37315002', user:'agent_demo_02', role:'合营代理', start:'2026-12-02', end:'2026-12-08', count:2, recharge:610, turnover:920, category:'达标新增', reward:388, generated:'2026-12-02 10:20:00', audit:'待审核', notes:'测试'}
+];
+const selected = new Set();
+let visibleRecords = [];
+
+function renderRecords() {
+  const query = $('uid').value.trim().toLowerCase();
+  const field = $('search-field').value;
+  const audit = $('audit').value;
+  const category = $('category').value;
+  const role = $('agent-role').value;
+  const from = $('generated-from').value;
+  const to = $('generated-to').value;
+  visibleRecords = records.filter((record) => {
+    const date = record.generated.slice(0, 10);
+    return (!query || record[field].includes(query)) && (!audit || record.audit === audit) &&
+      (!category || record.category === category) && (!role || record.role === role) &&
+      (!from || date >= from) && (!to || date <= to);
+  });
+  $('records').innerHTML = visibleRecords.map((record) => {
+    const pending = record.audit === '待审核';
+    const checked = selected.has(record.uid) ? ' checked' : '';
+    return `<tr><td>${pending ? `<input type="checkbox" data-uid="${record.uid}" aria-label="选择 ${record.uid}"${checked}>` : '—'}</td>
+      <td class="tabular">${record.uid}<small>${record.user}</small><small>【无】</small></td>
+      <td>${record.role}</td><td class="tabular">${record.start} ～ ${record.end}</td><td>${record.count}</td>
+      <td class="tabular">${money(record.recharge)}</td><td class="tabular">${money(record.turnover)}</td>
+      <td class="category">${record.category}</td><td class="tabular">${money(record.reward)}</td>
+      <td>${record.generated}</td><td>${record.reviewed || '—'}</td><td>${record.reviewer || '—'}</td>
+      <td class="${record.audit === '已通过' ? 'done' : 'pending'}">${pending ? '未发放' : record.audit}</td><td>${record.notes}</td>
+      <td><button class="row-link" data-row="details" data-uid="${record.uid}">用户统计</button>${pending ?
+        ` ｜ <button class="row-link" data-row="approve" data-uid="${record.uid}">发放奖金</button> ｜ <button class="row-link" data-row="reject" data-uid="${record.uid}">拒绝</button>` : ''}</td></tr>`;
+  }).join('') || '<tr><td colspan="15">暂无符合条件的记录</td></tr>';
+  const totals = (items) => `${items.length} / ${money(items.reduce((sum, record) => sum + record.reward, 0))}`;
+  const summary = ['待审核', '已通过', '已拒绝'].map((status) => totals(visibleRecords.filter((record) => record.audit === status)));
+  $('record-summary').innerHTML = `生成总数/总额：${totals(visibleRecords)}<br>审核中总数/总额：${summary[0]}　审核通过总数/总额：${summary[1]}　审核驳回总数/总额：${summary[2]}`;
+  updateSelection();
+}
+
+function updateSelection() {
+  const pending = visibleRecords.filter((record) => record.audit === '待审核');
+  const count = pending.filter((record) => selected.has(record.uid)).length;
+  $('select-all').disabled = pending.length === 0;
+  $('select-all').checked = pending.length > 0 && count === pending.length;
+  $('select-all').indeterminate = count > 0 && count < pending.length;
+}
+
+function showDetail(title, message) {
+  $('detail-title').textContent = title;
+  $('detail-text').textContent = message;
+  $('detail-dialog').showModal();
+}
+
+function review(items, status) {
+  if (!items.length) {
+    $('save-feedback').textContent = '请先勾选待审核记录';
+    return;
+  }
+  const reviewed = new Date().toLocaleString('sv-SE', {timeZone:'Asia/Dubai'});
+  for (const record of items) {
+    record.audit = status;
+    record.reviewed = reviewed;
+    record.reviewer = '演示管理员';
+    selected.delete(record.uid);
+  }
+  $('save-feedback').textContent = `已处理 ${items.length} 条演示记录`;
+  renderRecords();
+}
+
+function updateDemo() {
+  const balance = $('balance');
+  for (const label of document.querySelectorAll('.demo-balance')) {
+    label.textContent = balance.validity.valid ? `¥${money(balance.valueAsNumber)}` : '—';
+  }
+  $('current-rule').textContent = `充值门槛 ¥${money(rules.threshold)} · 余额判断线 ¥${money(limit)}`;
+  for (const status of document.querySelectorAll('.phone-result')) status.textContent = '';
+  for (const overlay of document.querySelectorAll('.phone-feedback')) overlay.remove();
+}
+
+function showPhoneNotice(screen, title, message, trigger) {
+  screen.querySelector('.phone-feedback')?.remove();
+  const layer = document.createElement('div');
+  layer.className = 'phone-shade phone-feedback';
+  const notice = document.createElement('div');
+  notice.className = 'phone-toast';
+  notice.setAttribute('role', 'alertdialog');
+  notice.setAttribute('aria-label', title);
+  const text = document.createElement('p');
+  text.textContent = message;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '我知道了';
+  const dismiss = () => {
+    layer.remove();
+    trigger.focus();
+  };
+  close.addEventListener('click', dismiss);
+  layer.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') dismiss();
+  });
+  notice.append(text, close);
+  layer.append(notice);
+  screen.append(layer);
+  close.focus({preventScroll:true});
+}
+
+function checkReward(claimed, recharge, balance, threshold, amount) {
+  if (!claimed) return {allowed:true, reason:'账户尚未领取开户登记奖励'};
+  if (cents(recharge) >= cents(threshold)) return {allowed:true, reason:'新增下级累计充值已达门槛'};
+  const available = cents(balance) - cents(limit);
+  if (available > 0 && cents(amount) <= available) {
+    return {allowed:true, reason:'本次操作后保留至少 388 元'};
+  }
+  return {allowed:false, available};
+}
+
+const actions = {
+  withdraw: {amount:'withdraw-amount', name:'取款', status:'withdraw-status', screen:'withdraw-screen'},
+  game: {amount:'game-amount', name:'转入 NG 扑克', status:'game-status', screen:'game-screen'},
+  transfer: {amount:'transfer-amount', name:'转账', status:'transfer-status', screen:'transfer-screen'}
+};
+
+function setGamePrompt(open) {
+  $('game-dialog').hidden = !open;
+  (open ? $('game-amount') : $('open-game')).focus({preventScroll:true});
+}
+
+function runAction(key, trigger) {
+  const action = actions[key];
+  const amount = $(action.amount);
+  const balance = $('balance');
+  const recharge = $('recharge');
+  $(action.status).textContent = '';
+  if (!amount.reportValidity() || !recharge.reportValidity() || !balance.reportValidity()) return;
+  if (key === 'game') {
+    setGamePrompt(false);
+    trigger = $('open-game');
+  }
+  const notify = (title, message) => showPhoneNotice($(action.screen), title, message, trigger);
+  const decision = checkReward($('claimed').checked, recharge.valueAsNumber, balance.valueAsNumber, rules.threshold, amount.valueAsNumber);
+  if (!decision.allowed) {
+    let message = rules.message.replaceAll('{X}', String(rules.threshold));
+    if (decision.available > 0) {
+      const operation = key === 'withdraw' ? '提现' : '转入';
+      message += `\n本次最多可${operation} ${money(decision.available / 100)} 元。`;
+    }
+    notify('暂无法' + action.name, message);
+    return;
+  }
+  if (cents(amount.valueAsNumber) > cents(balance.valueAsNumber)) {
+    notify('余额不足', `当前主账户余额为 ¥${money(balance.valueAsNumber)}，请调整${action.name}金额。`);
+    return;
+  }
+  $(action.status).textContent = '活动规则已放行';
+  notify(action.name + '已放行', decision.reason + '。本次操作为原型演示。');
+}
+
+$('filters').addEventListener('submit', (event) => {
+  event.preventDefault();
+  selected.clear();
+  renderRecords();
+});
+for (const id of ['audit','category','agent-role']) $(id).addEventListener('change', () => {
+  selected.clear();
+  renderRecords();
+});
+$('records').addEventListener('change', (event) => {
+  const {uid} = event.target.dataset;
+  if (!uid) return;
+  if (event.target.checked) selected.add(uid);
+  else selected.delete(uid);
+  updateSelection();
+});
+$('select-all').addEventListener('change', (event) => {
+  selected.clear();
+  if (event.target.checked) {
+    for (const record of visibleRecords.filter((item) => item.audit === '待审核')) selected.add(record.uid);
+  }
+  renderRecords();
+});
+$('records').addEventListener('click', (event) => {
+  const {row, uid} = event.target.dataset;
+  if (!row) return;
+  const record = visibleRecords.find((item) => item.uid === uid);
+  if (row === 'details') {
+    showDetail('用户统计', `${record.user} · ${record.start} ～ ${record.end}。新增有效下级 ${record.count} 人，累计充值 ¥${money(record.recharge)}，累计流水 ¥${money(record.turnover)}。`);
+    return;
+  }
+  review([record], row === 'approve' ? '已通过' : '已拒绝');
+});
+function checkedRecords() {
+  return visibleRecords.filter((record) => selected.has(record.uid) && record.audit === '待审核');
+}
+$('approve-selected').addEventListener('click', () => review(checkedRecords(), '已通过'));
+$('reject-selected').addEventListener('click', () => review(checkedRecords(), '已拒绝'));
+$('register').addEventListener('click', () => showDetail('登记开户', '原型使用已生成的演示记录展示开户登记奖励。'));
+$('rerun').addEventListener('click', () => {
+  renderRecords();
+  $('save-feedback').textContent = '演示记录已刷新';
+});
+$('export').addEventListener('click', () => {
+  const rows = visibleRecords.map((record) => [record.uid, record.user, record.role, record.category, record.reward, record.audit]);
+  const file = new Blob(['\uFEFF', ['UID,用户名,代理身份,分类,奖励金额,审核状态', ...rows.map((row) => row.join(','))].join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = '工程款活动_演示记录.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+for (const id of ['claimed','recharge','balance']) $(id).addEventListener('input', updateDemo);
+function populateRuleEditor() {
+  $('threshold').value = rules.threshold;
+  $('message').value = rules.message;
+  $('rule-link').value = rules.ruleLink;
+  $('float-link').value = rules.floatLink;
+  $('service').value = rules.service;
+  $('rule-form').elements.activity.value = rules.activity;
+  $('message').setCustomValidity('');
+}
+$('edit-rules').addEventListener('click', () => $('rules-title').focus());
+$('reset-rules').addEventListener('click', () => {
+  populateRuleEditor();
+  $('rule-feedback').textContent = '已撤销未保存的修改';
+});
+$('message').addEventListener('input', () => $('message').setCustomValidity(''));
+$('rule-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!$('message').value.trim()) {
+    $('message').setCustomValidity('请输入提示语。');
+    $('message').reportValidity();
+    return;
+  }
+  rules = {
+    threshold:$('threshold').valueAsNumber, message:$('message').value.trim(),
+    ruleLink:$('rule-link').value, floatLink:$('float-link').value,
+    activity:$('rule-form').elements.activity.value, service:$('service').value
+  };
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({...rules, version:ruleVersion}));
+    $('rule-feedback').textContent = '规则已保存';
+  } catch {
+    $('rule-feedback').textContent = '规则已应用于当前页面';
+  }
+  updateDemo();
+});
+$('open-game').addEventListener('click', () => setGamePrompt(true));
+$('cancel-game').addEventListener('click', () => setGamePrompt(false));
+$('game-dialog').addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setGamePrompt(false);
+});
+$('direct-entry').addEventListener('click', () => {
+  setGamePrompt(false);
+  $('game-status').textContent = '已直接进入（原型演示）';
+  showPhoneNotice($('game-screen'), '已进入 NG 扑克', '已直接进入 NG 扑克。', $('open-game'));
+});
+$('transfer-all').addEventListener('click', () => {
+  if ($('balance').reportValidity()) $('transfer-amount').value = $('balance').value;
+});
+$('show-withdraw-balances').addEventListener('change', () => {
+  $('withdraw-venue-balances').hidden = !$('show-withdraw-balances').checked;
+});
+for (const account of document.querySelectorAll('.accounts .account')) {
+  account.addEventListener('click', () => {
+    document.querySelector('.account[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+    account.setAttribute('aria-pressed', 'true');
+  });
+}
+for (const button of document.querySelectorAll('.payment-grid button')) {
+  button.addEventListener('click', () => {
+    document.querySelector('.payment-grid .selected')?.classList.remove('selected');
+    button.classList.add('selected');
+  });
+}
+for (const button of document.querySelectorAll('[data-amount]')) {
+  button.addEventListener('click', () => { $('withdraw-amount').value = button.dataset.amount; });
+}
+for (const button of document.querySelectorAll('[data-action]')) {
+  button.addEventListener('click', () => runAction(button.dataset.action, button));
+}
+for (const button of document.querySelectorAll('[data-close]')) {
+  button.addEventListener('click', () => button.closest('dialog').close());
+}
+renderRecords();
+populateRuleEditor();
+updateDemo();
+</script>
+</body>
+</html>
