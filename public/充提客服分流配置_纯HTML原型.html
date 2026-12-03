@@ -542,7 +542,7 @@ function renderConditionalConfig() {
       ${key === 'both' ? '<fieldset><legend>且在途提现等待时长</legend><label class="inline">≥ <input class="wait" name="withdrawalMinutes" aria-label="在途提现最低等待分钟数" type="number" min="0" step="1" required> 分钟</label></fieldset>' : ''}
       <fieldset><legend>条件命中后接待分组</legend><div class="inline"><select name="${key}Route" aria-label="${title}接待分组"></select></div></fieldset>
       </div>
-      <p class="hint">金额和层级包含上下限。层级两端都留空时，适用所有层级。${key === 'both' ? '<strong>在途提现等待时长 = 进入客服时间-订单创建时间</strong>' : ''}</p>
+      <p class="hint">金额和层级包含上下限。层级两端都留空时，适用所有层级。${key === 'both' ? '<strong>在途提现等待时长 = 咨询客服时间-订单创建时间</strong>' : ''}</p>
       </div>`;
     $('conditional-config').append(card);
     addOptions(controls[key+'Route'], routes);
