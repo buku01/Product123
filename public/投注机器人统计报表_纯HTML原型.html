@@ -170,7 +170,7 @@
             <colgroup span="2"></colgroup>
             <thead>
               <tr>
-                <th scope="col" rowspan="2">时间</th>
+                <th scope="col" rowspan="2" aria-sort="descending">时间</th>
                 <th scope="colgroup" colspan="2">机器人入口点击</th>
                 <th scope="colgroup" colspan="2">查询指令</th>
                 <th scope="colgroup" colspan="2">操作指令</th>
@@ -224,7 +224,7 @@
                   <li>人数按指标、指令类别分别对 UID 去重。每日明细按当日去重，区间汇总按整个查询区间去重。同一用户可以计入多个类别。</li>
                   <li>空指令不计数。无法归入查询、操作、下注任一类别的指令不进入这三组统计。</li>
                   <li>次数按各自事件累计。同一用户多次点击或提交分别计数。</li>
-                  <li>按自然日统计，包含起止日期。原型示例覆盖 2026-11-18 至 2026-11-24。</li>
+                  <li>按自然日统计，包含起止日期。每日明细和 CSV 按日期降序排列。原型示例覆盖 2026-11-18 至 2026-11-24。</li>
                 </ul>
               </div>
               <figure>
@@ -277,7 +277,7 @@
   const days = samples.map(([date, ...metrics]) => ({
     date,
     metrics: metrics.map(sampleMetric)
-  }));
+  })).sort((first, second) => second.date.localeCompare(first.date));
 
   function summarize(rows) {
     return groups.flatMap((group, index) => {
