@@ -136,9 +136,11 @@ dialog{width:min(810px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0
               <label class="legacy-field"><span>未达条件提示语</span><textarea id="message" required maxlength="300"></textarea></label>
               <small class="muted">从代理登记开户时起至活动结束，累计该期间新增下级在该期间内的充值。代理拥有多个身份时，合并统计。提示语中的 {X} 会替换为已保存的充值门槛。</small>
               <table class="rules" aria-label="提现及转入 NG 扑克场馆判断">
-                <caption>提现及转入 NG 扑克场馆判断</caption>
+                <caption>提现及转入 NG 扑克场馆判断（从上到下，命中后结束判断）</caption>
                 <thead><tr><th>判断条件</th><th>处理结果</th></tr></thead>
                 <tbody>
+                  <tr><td>当前时间达到活动结束时间</td><td>自动解除本活动限制，按正常提现或转入 NG 扑克场馆规则处理。</td></tr>
+                  <tr><td>代理领取开户登记奖励后，累计亏损 ≥ 380 元</td><td>自动解除本活动限制，按正常提现或转入 NG 扑克场馆规则处理。</td></tr>
                   <tr><td>累计充值 ≥ 门槛</td><td>按正常提现或转入规则处理</td></tr>
                   <tr><td>累计充值 &lt; 门槛，余额 &gt; 388 元，申请金额 ≤ 当前余额 − 388 元</td><td>放行本次操作</td></tr>
                   <tr>
@@ -169,6 +171,8 @@ dialog{width:min(810px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0
   <h2 id="demo-title">前台原型</h2>
   <div class="controls" aria-label="模拟代理账户">
     <label><input type="checkbox" id="claimed" checked> 已领取开户登记奖励</label>
+    <label>领奖后累计亏损（元） <input type="number" id="loss" min="0" step="0.01" value="0" required></label>
+    <label>活动结束时间（UTC+4，演示） <input type="datetime-local" id="activity-end"></label>
     <label>新增下级累计充值（元） <input type="number" id="recharge" min="0" step="0.01" value="200" required></label>
     <label>当前代理账户余额（元） <input type="number" id="balance" min="0" step="0.01" value="387" required></label>
     <p id="current-rule" class="live"></p>
@@ -261,11 +265,13 @@ dialog{width:min(810px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0
     </div>
     <div>
       <h3>提现和转入 NG 扑克场馆</h3>
-      <p>代理领取开户登记奖励后，每次发起提现或转入 NG 扑克场馆时执行以下判断。游戏大厅和场馆转账的资金转入共用此规则。直接进入游戏时没有资金转入。</p>
+      <p>代理领取开户登记奖励后，累计亏损达到 380 元即自动解除本活动限制。当前时间达到活动结束时间时，也会自动解除本活动限制。提现、游戏大厅转入和场馆转账从上到下使用同一套判断，命中后结束。直接进入游戏时没有资金转入。</p>
     </div>
     <table class="rules" aria-label="提现及转入判断规则">
       <thead><tr><th scope="col">判断条件</th><th scope="col">处理结果</th></tr></thead>
       <tbody>
+        <tr><td>当前时间达到活动结束时间</td><td>自动解除本活动限制，按正常提现或转入 NG 扑克场馆规则处理。</td></tr>
+        <tr><td>代理领取开户登记奖励后，累计亏损 ≥ 380 元</td><td>自动解除本活动限制，按正常提现或转入 NG 扑克场馆规则处理。</td></tr>
         <tr><td>累计充值 ≥ X 元</td><td>按正常提现或转入规则处理。</td></tr>
         <tr><td>累计充值 &lt; X 元，当前余额 &gt; 388 元，申请金额 ≤ 当前余额 − 388 元</td><td>放行本次操作。</td></tr>
         <tr><td>累计充值 &lt; X 元，当前余额 &gt; 388 元，申请金额 &gt; 当前余额 − 388 元</td><td>拦截本次操作，弹出后台配置的提示语，并显示本次最多可提现或转入的金额。</td></tr>
@@ -290,6 +296,7 @@ const $ = (id) => document.getElementById(id);
 const cents = (amount) => Math.round(Number(amount) * 100);
 const money = (amount) => Number(amount).toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const limit = 388;
+const lossReleaseThreshold = 380;
 const storageKey = 'project-reward-prototype-rules-v1';
 const ruleVersion = 2;
 const previousDefaultMessage = '您已领取工程款活动开户登记奖励。当前新增下级累计充值未达到 {X} 元，本次操作未满足活动条件。';
@@ -387,7 +394,7 @@ function updateDemo() {
       ? (label.hasAttribute('data-unformatted') ? balance.valueAsNumber.toFixed(2) : money(balance.valueAsNumber))
       : '—';
   }
-  $('current-rule').textContent = `充值门槛 ¥${money(rules.threshold)} · 余额判断线 ¥${money(limit)}`;
+  $('current-rule').textContent = `充值门槛 ¥${money(rules.threshold)} · 保留余额 ¥${money(limit)} · 领奖后累计亏损达到 ¥${money(lossReleaseThreshold)} 或活动结束时解除限制`;
   for (const status of document.querySelectorAll('.phone-result')) status.textContent = '';
   for (const overlay of document.querySelectorAll('.phone-feedback')) overlay.remove();
 }
@@ -419,8 +426,16 @@ function showPhoneNotice(screen, title, message, trigger) {
   close.focus({preventScroll:true});
 }
 
-function checkReward(claimed, recharge, balance, threshold, amount) {
+function hasActivityEnded(endTime, now = Date.now()) {
+  return Boolean(endTime) && now >= Date.parse(`${endTime}+04:00`);
+}
+
+function checkReward({ended, claimed, loss, recharge, balance, threshold, amount}) {
+  if (ended) return {allowed:true, reason:'活动已结束，活动限制已解除'};
   if (!claimed) return {allowed:true, reason:'账户尚未领取开户登记奖励'};
+  if (cents(loss) >= cents(lossReleaseThreshold)) {
+    return {allowed:true, reason:`领奖后累计亏损已达到 ${lossReleaseThreshold} 元，活动限制已解除`};
+  }
   if (cents(recharge) >= cents(threshold)) return {allowed:true, reason:'新增下级累计充值已达门槛'};
   const available = cents(balance) - cents(limit);
   if (available > 0 && cents(amount) <= available) {
@@ -462,10 +477,17 @@ function runAction(key, trigger) {
   const amount = $(action.amount);
   const balance = $('balance');
   const recharge = $('recharge');
+  const loss = $('loss');
+  const claimed = $('claimed').checked;
+  const ended = hasActivityEnded($('activity-end').value);
   $(action.status).textContent = '';
-  if (!amount.reportValidity() || !recharge.reportValidity() || !balance.reportValidity()) return;
+  if (!amount.reportValidity() || !balance.reportValidity()) return;
+  if (claimed && !ended && (!loss.reportValidity() || !recharge.reportValidity())) return;
   const notify = (title, message) => showPhoneNotice($(action.screen), title, message, trigger);
-  const decision = checkReward($('claimed').checked, recharge.valueAsNumber, balance.valueAsNumber, rules.threshold, amount.valueAsNumber);
+  const decision = checkReward({
+    ended, claimed, loss:loss.valueAsNumber, recharge:recharge.valueAsNumber,
+    balance:balance.valueAsNumber, threshold:rules.threshold, amount:amount.valueAsNumber
+  });
   if (!decision.allowed) {
     let message = configuredBlockMessage();
     if (decision.available > 0) {
@@ -540,7 +562,7 @@ $('export').addEventListener('click', () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
-for (const id of ['claimed','recharge','balance']) $(id).addEventListener('input', updateDemo);
+for (const id of ['claimed','loss','recharge','balance','activity-end']) $(id).addEventListener('input', updateDemo);
 function populateRuleEditor() {
   $('threshold').value = rules.threshold;
   $('message').value = rules.message;
