@@ -194,14 +194,14 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 <h2>用户点客服后，谁来接待？</h2>
 <ol class="flow">
 <li><strong>在 App 客服页点击「充值/提现客服」</strong><p>打开客服列表时只展示选项。用户点选「充值/提现客服」、发起聊天时才判断该次分流。</p></li>
-<li><strong>先查历史是否有成功充提</strong><p>规则已启用且用户已登录时，历史从未充值成功且从未提现成功，走新用户场景。其他用户继续判断四种在途订单情况。</p></li>
+<li><strong>先查是否发起过充提</strong><p>规则已启用且用户已登录时，历史从未发起充值且从未发起提现的用户走新用户场景。发起过任一笔订单的用户继续判断四种在途订单情况。</p></li>
 <li><strong>由起聊选接待分组</strong><p>新用户直接使用该场景配置的接待分组。其他客服分类沿用现有分流。</p></li>
 </ol>
 </section>
 <section class="card">
 <h2>五种分流场景</h2>
 <div class="scroll"><table class="routing-table case-table"><thead><tr><th scope="col">场景</th><th scope="col">接待规则</th><th scope="col">示例分组</th></tr></thead><tbody>
-<tr><th scope="row">新用户</th><td>从未充值成功且从未提现成功，优先使用该行配置，可选自营、远程或在线问题客服</td><td>自营客服</td></tr>
+<tr><th scope="row">新用户</th><td>从未发起充值且从未发起提现，优先使用该行配置，可选自营、远程或在线问题客服</td><td>自营客服</td></tr>
 <tr><th scope="row">无充提订单</th><td>直接走该行配置</td><td>自营客服</td></tr>
 <tr><th scope="row">仅有提现订单（在途）</th><td>直接走该行配置</td><td>自营客服</td></tr>
 <tr><th scope="row">仅有充值订单（在途）</th><td>线上渠道、充值金额与用户层级须同时符合</td><td>远程客服</td></tr>
@@ -269,7 +269,7 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 <button type="button" name="newUserEnabled" class="config-switch" role="switch" aria-checked="false" aria-label="新用户场景开关"><span aria-hidden="true">关闭</span></button>
 <select name="newUserRoute" aria-label="新用户接待分组"></select>
 </div>
-<p class="hint">历史从未充值成功且从未提现成功，优先使用此场景的接待分组。</p></div>
+<p class="hint">历史从未发起充值且从未发起提现(成不成功都算)，优先使用此场景的接待分组。</p></div>
 </section>
 <section class="form-row">
 <h3 class="row-label">无充提订单(在途)：</h3>
@@ -318,7 +318,7 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 <table class="frontend-steps">
 <thead><tr><th scope="col">用户或订单情况</th><th scope="col">接待规则</th></tr></thead>
 <tbody>
-<tr><td>新用户</td><td>历史从未充值成功且从未提现成功时，优先使用此场景的配置。可选自营客服、远程客服或在线问题客服。任一项有成功记录时，继续按下列四种在途订单场景判断。</td></tr>
+<tr><td>新用户</td><td>历史从未发起充值且从未发起提现时，优先使用此场景的配置。可选自营客服、远程客服或在线问题客服。成功、失败、取消和在途订单都算已发起。任一项曾发起过，继续按下列四种在途订单场景判断。</td></tr>
 <tr><td>无充提订单</td><td>使用该场景配置的接待分组。</td></tr>
 <tr><td>仅有提现订单</td><td>使用该场景配置的接待分组。</td></tr>
 <tr><td>仅有充值订单</td><td>同一笔在途充值须同时满足线上、已选渠道和金额范围，且用户层级符合。命中后走该场景配置的分组。</td></tr>
@@ -330,7 +330,7 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 <section class="requirement-block">
 <h3>平台后端与起聊</h3>
 <ul>
-<li><b>平台后端</b> 接到发起会话请求后，从登录态识别用户，先查历史成功充值和提现记录。继续判断在途订单场景时，读取在途订单状态、服务端时间、渠道 ID、订单人民币账务金额和用户层级。</li>
+<li><b>平台后端</b> 接到发起会话请求后，从登录态识别用户，先查是否发起过充值或提现，所有已创建的订单均计入。继续判断在途订单场景时，读取在途订单状态、服务端时间、渠道 ID、订单人民币账务金额和用户层级。</li>
 <li><b>起聊</b> 按已匹配的场景选择接待分组。新用户场景可返回在线问题客服。仅有在途充值或充提均在途的条件未命中时，沿用现有分流并排除新增远程充提分组。</li>
 <li><b>游客、其他客服类型、功能关闭</b> 仍走现有起聊分流。已分配的会话沿用当前续接机制。</li>
 </ul>
@@ -353,13 +353,13 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 <h2>模拟用户和订单</h2><p class="hint">设置模拟订单后，在客服页点击对应入口进入聊天。试算使用已保存配置。</p>
 <form class="scenario" id="scenario">
 <label><span>示例场景</span><select id="preset">
-<option value="none">无充提订单</option><option value="newUser">新用户 · 无成功充提记录</option><option value="withdrawal">仅有在途提现</option><option value="deposit">仅有在途充值 · 条件命中</option><option value="both">充提均在途 · 提现已满时长</option><option value="early">充提均在途 · 提现未满时长</option><option value="wrong">仅有在途充值 · 渠道未命中</option><option value="finished">有已结束的订单</option><option value="guest">未登录用户咨询</option><option value="unavailable">订单或用户层级查询失败</option>
+<option value="none">无充提订单</option><option value="newUser">新用户 · 从未发起充提</option><option value="withdrawal">仅有在途提现</option><option value="deposit">仅有在途充值 · 条件命中</option><option value="both">充提均在途 · 提现已满时长</option><option value="early">充提均在途 · 提现未满时长</option><option value="wrong">仅有在途充值 · 渠道未命中</option><option value="finished">有已结束的订单</option><option value="guest">未登录用户咨询</option><option value="unavailable">订单或用户层级查询失败</option>
 </select></label>
 <label><span>入口</span><select name="source" id="scenario-entry"></select></label>
 <label><span>用户身份</span><select name="identity"></select></label>
 <div class="grid">
-<label><span>历史充值成功</span><select name="successfulDeposit"><option value="yes">有</option><option value="no">无</option></select></label>
-<label><span>历史提现成功</span><select name="successfulWithdrawal"><option value="yes">有</option><option value="no">无</option></select></label>
+<label><span>曾发起充值（含未成功）</span><select name="initiatedDeposit"><option value="yes">有</option><option value="no">无</option></select></label>
+<label><span>曾发起提现（含未成功）</span><select name="initiatedWithdrawal"><option value="yes">有</option><option value="no">无</option></select></label>
 </div>
 <div class="grid">
 <label><span>充值订单状态</span><select name="depositStatus"><option value="none">无</option><option value="pending">在途</option><option value="finished">已结束</option></select></label>
@@ -796,7 +796,8 @@ configForm.addEventListener('submit', event => {
 
 function buildPaymentRouting(config, userLevel, deposits, withdrawals, history) {
   if (!config.enabled) return;
-  if (history?.hasSuccessfulDeposit === false && history.hasSuccessfulWithdrawal === false) {
+  if (history?.hasInitiatedDeposit === false && history.hasInitiatedWithdrawal === false
+    && !deposits.length && !withdrawals.length) {
     return config.scenesEnabled.newUser ? {scenario:'newUser'} : {disabled:true};
   }
   const inFlightDeposits = deposits.filter(order => order.status === 'pending');
@@ -824,7 +825,7 @@ function decideRoute(config, flags) {
   if (flags.disabled) return ['现有起聊分流','对应场景未启用，按原有规则选择客服。'];
   if (flags.routingDataUnavailable) return ['自营客服','订单或所需用户层级查询失败，起聊接入自营兜底。'];
   const labels = Object.fromEntries(newUserRoutes);
-  if (flags.scenario === 'newUser') return [labels[config.newUserRoute],'历史无成功充值且无成功提现，按新用户场景接待。'];
+  if (flags.scenario === 'newUser') return [labels[config.newUserRoute],'历史从未发起充值且从未发起提现，按新用户场景接待。'];
   if (flags.scenario === 'none') return [labels[config.noneRoute],'无在途充提订单，按该场景配置接待。'];
   if (flags.scenario === 'withdrawal') return [labels[config.withdrawalRoute],'仅有在途提现订单，按该场景配置接待。'];
   if (!flags.isOnlineDepositMatch) return ['现有起聊分流','充值条件未命中，排除新增远程充提分组。'];
@@ -849,8 +850,8 @@ function openTrialChat(serviceType,trigger) {
       status:scenario.withdrawalStatus.value, age:scenario.withdrawalAge.valueAsNumber
     }];
     const history = {
-      hasSuccessfulDeposit:scenario.successfulDeposit.value === 'yes',
-      hasSuccessfulWithdrawal:scenario.successfulWithdrawal.value === 'yes'
+      hasInitiatedDeposit:scenario.initiatedDeposit.value === 'yes',
+      hasInitiatedWithdrawal:scenario.initiatedWithdrawal.value === 'yes'
     };
     paymentRouting = $('preset').value === 'unavailable'
       ? {routingDataUnavailable:true}
@@ -910,11 +911,11 @@ function loadScenario() {
   const preset = $('preset').value;
   const rule = ['both','early'].includes(preset) ? config.both : config.deposit;
   const withdrawalMinutes = config.both.withdrawalMinutes ?? defaults.both.withdrawalMinutes;
-  const base = {source:'chat', identity:rule.levelMin || 'normal',successfulDeposit:'yes',successfulWithdrawal:'no',
+  const base = {source:'chat', identity:rule.levelMin || 'normal',initiatedDeposit:'yes',initiatedWithdrawal:'no',
     channel:rule.channels[0] || channels[0][0], amount:rule.amountMax ?? defaults.deposit.amountMax, depositStatus:'none',
     withdrawalStatus:'none', withdrawalAge:withdrawalMinutes};
   const examples = {
-    none:{}, newUser:{successfulDeposit:'no',successfulWithdrawal:'no'},
+    none:{}, newUser:{initiatedDeposit:'no',initiatedWithdrawal:'no'},
     withdrawal:{withdrawalStatus:'pending'}, deposit:{depositStatus:'pending'},
     both:{depositStatus:'pending',withdrawalStatus:'pending'},
     early:{depositStatus:'pending',withdrawalStatus:'pending',withdrawalAge:Math.max(0,withdrawalMinutes-1)},
