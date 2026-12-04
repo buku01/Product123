@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合营代理福利与业务福利 · 备注模糊搜索原型</title>
+<style>
+  body { margin: 0; background: #e1e4e9; }
+  main { display: grid; gap: 14px; min-width: 790px; }
+  iframe { display: block; width: 100%; height: 875px; border: 0; background: #fcfcfc; }
+</style>
+</head>
+<body>
+<main aria-label="两个福利页面的交互原型">
+  <iframe id="partner-page" title="合营代理福利" sandbox="allow-scripts allow-downloads allow-modals"></iframe>
+  <iframe id="business-page" title="业务福利" sandbox="allow-scripts allow-downloads allow-modals"></iframe>
+</main>
+<template id="welfare-style">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  :root {
+    font: 12px/1.45 Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #444;
+    background: #fcfcfc;
+    --line: #d9d9d9;
+    --link: #575692;
+  }
+  body { margin: 0; min-width: 790px; }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #5a70ba; outline-offset: 2px; }
+  .header {
+    height: 47px; border-top: 5px solid #141414; padding: 0 24px 0 15px;
+    display: flex; align-items: center; gap: 4px; color: white;
+    background: linear-gradient(100deg, #252d43, #363650); white-space: nowrap;
+  }
+  .brand { font-size: 16px; margin-right: 14px; }
+  .tool { color: white; border: 0; height: 24px; width: 30px; border-radius: 1px; font-weight: bold; }
+  .orange { background: #ef6807; }
+  .green { background: #7eaf42; }
+  .purple { background: #9a66ae; }
+  .header-status { margin-left: auto; display: flex; align-items: center; gap: 14px; font-weight: bold; font-size: 11px; }
+  .header-status b { color: #ff6d6d; }
+  #page-menu { inset: 44px auto auto 239px; margin: 0; border: 1px solid #bfc3ce; padding: 4px; box-shadow: 0 3px 9px #0002; }
+  #page-menu button { display: block; width: 100%; text-align: left; padding: 6px 10px; }
+  .shell { display: grid; min-height: calc(100vh - 47px); grid-template-columns: 169px minmax(0, 1fr); }
+  aside { border-right: 1px solid #c8c8c8; padding-right: 4px; }
+  .menu-search { height: 39px; padding: 6px 2px 6px 5px; background: #f1f1f1; border-bottom: 1px solid #ddd; }
+  .menu-search input { width: 100%; height: 27px; border: 1px solid #c8c8c8; border-radius: 2px; padding: 4px 6px; }
+  .menu-list { height: calc(100vh - 86px); min-height: 340px; overflow: auto; scrollbar-color: #c5c5c5 #f7f7f7; scrollbar-width: thin; }
+  .menu-item {
+    display: flex; align-items: center; gap: 7px; text-align: left; width: 100%; min-height: 33.5px;
+    border: 0; border-bottom: 1px solid #dfdfdf; padding: 7px 9px 7px 20px;
+    background: #fcfcfc; color: #4c4c4c; line-height: 1.5;
+  }
+  .menu-item.group { min-height: 36px; padding-left: 9px; background: #f2f2f2; }
+  .menu-item.open { color: var(--link); }
+  .menu-item span:first-child { color: #666; }
+  .menu-item .arrow { margin-left: auto; font-size: 14px; }
+  button.menu-item:hover { background: #e9edf1; }
+  .tabs { height: 35px; display: flex; border-bottom: 1px solid #dfdfdf; align-items: stretch; }
+  .tab { display: grid; place-items: center; position: relative; min-width: 106px; padding: 0 13px; border: 0; border-right: 1px solid white; background: #ebeff0; color: #62628f; font-weight: bold; white-space: nowrap; }
+  .tab[aria-current="page"] { background: #dce4e5; }
+  .tab i { position: absolute; right: 6px; color: white; font-style: normal; }
+  .refresh { margin-left: auto; padding: 0 20px; border: 0; background: transparent; color: #008d80; font-size: 24px; font-weight: bold; line-height: 1; }
+  .content { padding: 18px 18px 36px; }
+  .subtabs { display: flex; height: 34px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  .subtabs span { height: 34px; padding: 7px 11px; border: 1px solid var(--line); border-bottom-color: #fcfcfc; border-radius: 4px 4px 0 0; }
+  .link, .plain { border: 0; background: transparent; color: var(--link); padding: 0; }
+  .link:hover { text-decoration: underline; }
+  .subtabs button { padding: 0 13px; }
+  .filters {
+    position: relative; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    min-height: 64px; padding: 14px 17px; background: #f2f2f2; border: 1px solid #dfdfdf;
+    border-radius: 4px; margin: 0;
+  }
+  .field { display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; }
+  .field + .field, .dates { margin-left: 17px; }
+  .field input, .field select, .dates input {
+    height: 27px; border: 1px solid #c6c6c6; border-radius: 4px;
+    padding: 4px 6px; background: #fcfcfc; color: #444; box-shadow: inset 0 1px 1px #0001;
+  }
+  .field input::placeholder { color: #777; }
+  .identity input, .remark input { width: 175px; }
+  .type select { width: 90px; }
+  .dates { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .date { position: relative; display: inline-flex; width: 103px; }
+  .date input { width: 100%; min-width: 0; }
+  .date input:not(.filled)::-webkit-datetime-edit { color: transparent; }
+  .date input:not(.filled):not(:focus) + span { display: block; }
+  .date input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer; }
+  .date span { position: absolute; display: none; left: 7px; top: 5px; color: #777; pointer-events: none; }
+  .remark {
+    margin-left: 14px; margin-right: 10px;
+    border-radius: 7px; outline: 2px solid #da2424; outline-offset: 4px;
+  }
+  .actions { display: inline-flex; align-items: center; gap: 4px; }
+  .dark { min-height: 24px; padding: 3px 9px; border: 1px solid #272741; border-radius: 2px; color: white; background: #36364f; font-size: 11px; font-weight: bold; }
+  .dark:hover { background: #4a4a68; }
+  .error { flex-basis: 100%; color: #ac273a; margin: 4px 0 0; }
+  .totals { display: flex; justify-content: center; gap: 24px; margin: 17px 0 9px; font-weight: bold; }
+  .totals b { padding-left: 4px; }
+  .orange-text { color: #cc4500; }
+  .purple-text { color: #4921a3; }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+  table { width: 100%; min-width: 735px; border-collapse: collapse; table-layout: fixed; text-align: center; }
+  th, td { height: 33.5px; padding: 4px 6px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  th { height: 33px; border-bottom-width: 2px; color: #494949; }
+  td { font-size: 11px; overflow-wrap: anywhere; }
+  th:last-child, td:last-child { border-right: 0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #f2f2f2; }
+  td:nth-child(3), td:nth-child(9) { color: var(--link); }
+  td:nth-child(4) { color: #1827d3; }
+  [data-mode="business"] td:nth-child(4) { color: #8528d1; }
+  .empty { height: 68px; color: #666; }
+  .table-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px; }
+  .requirements {
+    grid-column: 1; grid-row: 1; width: min(928px, 100%); margin: 10px 0 0;
+    padding: 12px 15px; border: 1px solid #e0e0e0; border-radius: 4px;
+    background: #f7f7f7; color: #444; font-size: 13px; line-height: 1.55;
+  }
+  .requirements h2 { margin: 0 0 6px; font-size: 15px; }
+  .requirements p { margin: 0 0 6px; }
+  .requirements ul { margin: 0; padding-left: 19px; }
+  .requirements li + li { margin-top: 3px; }
+  .pagination { grid-column: 2; grid-row: 1; display: flex; justify-content: flex-end; gap: 8px; margin-top: 17px; }
+  .pagination button { min-width: 36px; min-height: 33px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 3px; background: #fcfcfc; color: #007e70; }
+  .pagination button[aria-current="page"] { background: #272f43; border-color: #272f43; color: white; font-weight: bold; cursor: default; }
+  dialog { width: min(430px, calc(100vw - 30px)); border: 1px solid #c6c6c6; border-radius: 4px; color: #444; }
+  dialog::backdrop { background: #20253860; }
+  dialog h2 { margin: 0 0 12px; font-size: 16px; }
+  dialog label { display: grid; gap: 4px; margin-bottom: 10px; }
+  dialog input, dialog textarea { padding: 6px; border: 1px solid #c6c6c6; border-radius: 3px; }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  @media (max-width: 1050px) {
+    .header-status { gap: 7px; }
+    .header-status .wide-only { display: none; }
+    .filters { row-gap: 8px; }
+  }
+  @media (min-width: 1120px) {
+    .requirements { margin-left: 40px; width: min(928px, calc(100% - 40px)); }
+  }
+</style>
+</template>
+<template id="welfare-page">
+<header class="header">
+  <span class="brand">1号台平台管理系统 v0.23</span>
+  <button class="tool orange" type="button" data-view="partner" aria-label="返回合营代理福利">⌂</button>
+  <button class="tool green" type="button" popovertarget="page-menu" aria-label="选择福利页面">▦</button>
+  <span class="tool purple" aria-hidden="true" style="display:grid;place-items:center">✎</span>
+  <div class="header-status">
+    <span class="wide-only">放大　缩小</span>
+    <span>提现催单：<b>0</b></span><span>优惠大厅待审核预警(0)</span>
+    <span class="wide-only">异常用户列表：<b>0</b></span><span>挂起计时 30:00</span>
+    <span>您好，bulu ▾</span>
+  </div>
+</header>
+<div id="page-menu" popover>
+  <button class="link" type="button" data-view="partner">合营代理福利</button>
+  <button class="link" type="button" data-view="business">业务福利</button>
+</div>
+<div class="shell" id="shell" data-mode="partner">
+  <aside aria-label="侧栏菜单">
+    <div class="menu-search"><input id="menu-search" type="search" placeholder="⌕ 搜索菜单" aria-label="搜索菜单"></div>
+    <nav class="menu-list" id="menu-list" aria-label="后台菜单"></nav>
+  </aside>
+  <main>
+    <nav class="tabs" aria-label="后台标签">
+      <span class="tab">首页</span><span class="tab">会员列表<i aria-hidden="true">×</i></span>
+      <button class="tab" type="button" data-view="partner" aria-current="page">合营代理福利<i aria-hidden="true">×</i></button>
+      <button class="tab" id="business-tab" type="button" data-view="business" hidden>业务福利<i aria-hidden="true">×</i></button>
+      <button class="refresh" type="button" id="refresh" aria-label="刷新福利列表">⟳</button>
+    </nav>
+    <div class="content">
+      <div class="subtabs"><span>业务福利记录</span><button class="link" type="button" id="add">添加记录</button></div>
+      <form class="filters" id="filters">
+        <div class="field identity">
+          <label for="identity" id="identity-label">关键字：</label>
+          <input id="identity" name="identity" type="search" placeholder="请输入账号或ID" autocomplete="off">
+        </div>
+        <div class="field type" id="type-field" hidden>
+          <label for="type">类型：</label>
+          <select id="type" name="type">
+            <option value="">所有</option><option value="福利">福利</option><option value="活动奖励">活动奖励</option>
+          </select>
+        </div>
+        <div class="dates">
+          <label class="date"><input id="start" name="start" type="date" aria-label="开始时间"><span>开始时间</span></label>
+          <span>00:00:00 -</span>
+          <label class="date"><input id="end" name="end" type="date" aria-label="结束时间"><span>结束时间</span></label>
+          <span>23:59:59</span>
+        </div>
+        <div class="field remark">
+          <label for="remark">备注：</label>
+          <input id="remark" name="remark" type="search" placeholder="请输入备注关键字" autocomplete="off">
+        </div>
+        <div class="actions">
+          <button class="dark" type="submit">搜索</button>
+          <button class="dark" id="export" type="button">一键导出excel</button>
+        </div>
+        <p class="error" id="date-error" role="alert" hidden>结束时间须等于或晚于开始时间。</p>
+      </form>
+      <section aria-label="福利记录">
+        <p class="totals" role="status"><span class="orange-text">福利总计：<b id="amount"></b></span><span class="purple-text">总记录数：<b id="count"></b></span></p>
+        <div class="scroll">
+          <table aria-label="福利记录列表">
+            <colgroup id="columns"></colgroup>
+            <thead><tr>
+              <th scope="col">ID</th><th scope="col" id="agent-id">合营代理ID</th><th scope="col" id="agent-account">合营代理账号</th>
+              <th scope="col">福利类型</th><th scope="col">金额</th><th scope="col">日期</th><th scope="col">录入人</th>
+              <th scope="col">备注</th><th scope="col" id="management">操作</th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <section class="requirements" id="requirements" aria-labelledby="requirements-title" hidden>
+            <h2 id="requirements-title">需求说明</h2>
+            <p>适用页面为「合营代理福利」和「业务福利」的记录列表。</p>
+            <ul>
+              <li>在原筛选栏的「搜索」按钮前新增「备注」输入框，提示文字为「请输入备注关键字」。</li>
+              <li>点击「搜索」或按回车后执行查询。去掉关键词首尾空白后按包含匹配。例如，搜索「工程款」可命中「工程款活动」和「工程款活动 · 补发」。</li>
+              <li>备注与当前页面的原有筛选条件同时生效。清空备注后再次搜索时，仅按其他已填写的条件筛选。</li>
+              <li>每次查询从第 1 页显示结果。福利总计和总记录数按全部匹配记录计算，无匹配时显示「没有符合条件的记录」。</li>
+              <li>两个页面分别保存各自的查询条件。上下滚动查看另一页时，当前筛选结果保持原样。</li>
+            </ul>
+          </section>
+          <nav class="pagination" id="pagination" aria-label="结果分页"></nav>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<dialog id="record-dialog">
+  <form id="record-form">
+    <h2 id="record-heading"></h2>
+    <div id="record-inputs">
+      <label>代理ID<input name="agent" required></label>
+      <label>代理账号<input name="account" required></label>
+      <label>金额<input name="amount" type="number" min="0.01" step="0.01" required></label>
+      <label>备注<textarea name="note" rows="2"></textarea></label>
+    </div>
+    <p id="delete-message" hidden>确认删除此条原型示例记录？</p>
+    <div class="dialog-actions">
+      <button type="button" id="cancel-record">取消</button><button class="dark" type="submit">确认</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  const sampleRows = {
+    partner: [
+      [5213, '2246309', 'ast***001', '合营福利', 142245, '2026-11-12 20:19:43', 'operator01', '代理周业绩分红奖励'],
+      [5211, '2246291', 'ast***009', '合营福利', 142245, '2026-11-12 20:19:21', 'operator01', '代理周业绩分红奖励'],
+      [5200, '37310179', 'ger***lt1', '合营福利', 116400, '2026-11-05 17:44:19', 'operator02', '工程款活动'],
+      [5126, '2246261', 'ast***003', '合营福利', 50000, '2026-11-05 17:05:59', 'operator01', '代理周业绩分红奖励'],
+      [5053, '2246261', 'ast***003', '合营福利', 1800000, '2026-11-05 17:05:59', 'operator01', '2026-04-11 邀请奖励'],
+      [5198, '2246275', 'ast***008', '合营福利', 142245, '2026-11-05 16:54:11', 'operator01', '代理周业绩分红奖励'],
+      [5194, '37310179', 'ger***lt1', '合营福利', 38800, '2026-11-05 13:32:37', 'operator02', '工程款活动 · 补发'],
+      [5193, '37308642', 'bul***000', '合营福利', 38800, '2026-11-05 12:59:40', 'operator02', '工程款活动'],
+      [5190, '37314516', 'her***111', '合营福利', 38800, '2026-11-04 16:16:59', 'operator03', '工程款活动'],
+      [5188, '37312786', 'ger***lt3', '合营福利', 38800, '2026-11-04 15:27:12', 'operator03', '工程款活动'],
+      [5185, '2246309', 'ast***001', '合营福利', 4800, '2026-11-03 16:40:10', 'operator01', '代理月存款奖励'],
+      [5184, '2246275', 'ast***008', '合营福利', 30000, '2026-11-03 15:20:00', 'operator02', '']
+    ],
+    business: [
+      [5223, '37308642', 'bul***000', '福利', 38800, '2026-11-14 15:36:00', 'operator02', '工程款活动'],
+      [5222, '37310179', 'ger***lt1', '福利', 38800, '2026-11-14 12:49:00', 'operator03', '工程款活动'],
+      [5221, '37314553', 'ger***t33', '福利', 38800, '2026-11-13 22:16:00', 'operator03', '工程款活动'],
+      [5220, '127629', 'r00***005', '福利', 38800, '2026-11-13 21:56:00', 'operator04', '工程款活动'],
+      [5219, '37312786', 'ger***lt3', '活动奖励', 38800, '2026-11-13 21:52:00', 'operator03', '工程款活动 · 补发'],
+      [5218, '2246301', 'tes***212', '福利', 38800, '2026-11-13 20:37:00', 'operator04', '工程款活动'],
+      [5217, '37310179', 'ger***lt1', '福利', 38800, '2026-11-13 18:43:00', 'operator03', '工程款活动'],
+      [5216, '37315366', 'jar***001', '福利', 38800, '2026-11-13 15:43:20', 'operator04', '工程款活动'],
+      [5215, '37315366', 'jar***001', '福利', 38800, '2026-11-13 15:43:00', 'operator04', '工程款活动'],
+      [5214, '2246309', 'ast***001', '福利', 4800, '2026-11-12 20:20:08', 'operator01', '代理月存款奖励'],
+      [5212, '37310179', 'ger***lt1', '活动奖励', 38800, '2026-11-12 14:30:00', 'operator03', '工程款活动 · 补发'],
+      [5210, '2246291', 'ast***009', '福利', 15000, '2026-11-12 12:15:00', 'operator02', '']
+    ]
+  };
+  const menus = {
+    partner: [
+      ['↶', '返水中心', '›'], ['♟', '活动管理new', '›'], ['♟', '活动管理', '›'], ['▣', '邀请好友', '›'],
+      ['▣', '电销管理', '›'], ['▣', '合营代理管理', '›'],
+      '平台报表', '转账记录', '申请列表', '会员报表', '合营代理管理', '合营代理报表', '合营配置',
+      '合营代理福利', '合营代理提成报表', '合营代理活动', '团队统计', '合营代理申请管理',
+      '快讯专属客服管理', '代理关系历史查询', '合营代理团队游戏提成', ['▣', '三方游戏管理', '›'], ['▣', '代理中心', '›']
+    ],
+    business: [
+      ['▣', '代理中心', '›'], '英雄会', 'NG棋牌', '代理管理', '多多代理', '豹子代理', '如意代理', '旺财代理', '亿万代理', '网站代理',
+      '提成设置', '推荐记录', '业务福利', '游戏提成统计', '转账记录', '代理统计数据(新)', '推荐活动', '代理下级会员明细',
+      '代理统计', 'Q群代理2.8', 'Q群代理2.0', 'Q群代理1.88', '英雄会加拿大1.88'
+    ]
+  };
+  const byId = id => document.getElementById(id);
+  const form = byId('filters');
+  const tabs = [...document.querySelectorAll('.tabs [data-view]')];
+  const fieldNames = ['identity', 'type', 'start', 'end', 'remark'];
+  const newState = () => ({ filters: Object.fromEntries(fieldNames.map(name => [name, ''])), page: 1 });
+  const states = { partner: newState(), business: newState() };
+  const money = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const integer = new Intl.NumberFormat('zh-CN');
+  const pageSize = 10;
+  const view = document.documentElement.dataset.welfareView;
+
+  function matchingRows(filters) {
+    const identity = filters.identity.toLowerCase();
+    const remark = filters.remark.toLowerCase();
+    return sampleRows[view].filter(([, agentId, account, type, , time, , note]) => {
+      const day = time.slice(0, 10);
+      const matchesIdentity = !identity || agentId === identity || (view === 'partner' && account.toLowerCase().includes(identity));
+      return matchesIdentity &&
+        (!filters.type || type === filters.type) &&
+        (!filters.start || day >= filters.start) &&
+        (!filters.end || day <= filters.end) &&
+        note.toLowerCase().includes(remark);
+    });
+  }
+
+  function button(text, handler, className = 'link') {
+    const element = document.createElement('button');
+    element.type = 'button';
+    element.textContent = text;
+    element.className = className;
+    element.addEventListener('click', handler);
+    return element;
+  }
+
+  function dateDisplay(time) {
+    if (view !== 'business') return time;
+    if (time.startsWith('2026-11-14')) return '今天 ' + time.slice(11, 16);
+    if (time.startsWith('2026-11-13')) return '昨天 ' + time.slice(11, 16);
+    return time;
+  }
+
+  function render() {
+    const state = states[view];
+    const matches = matchingRows(state.filters);
+    const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
+    state.page = Math.min(state.page, pageCount);
+    const offset = (state.page - 1) * pageSize;
+    const tbody = byId('rows');
+    tbody.replaceChildren();
+    for (const record of matches.slice(offset, offset + pageSize)) {
+      const row = tbody.insertRow();
+      record.forEach((value, index) => {
+        const cell = row.insertCell();
+        if (index === 4) cell.textContent = money.format(value / 100);
+        else if (index === 5) cell.textContent = dateDisplay(value);
+        else cell.textContent = value;
+      });
+      row.insertCell().append(
+        button('修改', () => openRecord('修改记录', record)),
+        ' | ',
+        button('删除', () => openRecord('删除记录', record))
+      );
+    }
+    if (!matches.length) {
+      const cell = tbody.insertRow().insertCell();
+      cell.className = 'empty';
+      cell.colSpan = 9;
+      cell.textContent = '没有符合条件的记录';
+    }
+    byId('count').textContent = integer.format(matches.length);
+    byId('amount').textContent = money.format(matches.reduce((sum, row) => sum + row[4], 0) / 100);
+    const pagination = byId('pagination');
+    pagination.replaceChildren();
+    pagination.hidden = !matches.length;
+    const go = page => { state.page = page; render(); };
+    if (state.page > 1) pagination.append(button('上一页', () => go(state.page - 1)));
+    for (let page = 1; page <= pageCount; page++) {
+      const control = button(page, () => go(page));
+      if (page === state.page) control.setAttribute('aria-current', 'page');
+      pagination.append(control);
+    }
+    if (state.page < pageCount) {
+      pagination.append(button('下一页', () => go(state.page + 1)), button('尾页', () => go(pageCount)));
+    }
+  }
+
+  function renderMenu() {
+    const nav = byId('menu-list');
+    nav.replaceChildren();
+    const query = byId('menu-search').value.trim();
+    menus[view].forEach((item, index) => {
+      const group = Array.isArray(item);
+      const [icon, label, arrow] = group ? item : [view === 'business' && index >= 10 && index <= 18 ? '»' : '▸', item, ''];
+      if (!label.includes(query)) return;
+      const target = label === '合营代理福利' ? 'partner' : ['代理中心', '业务福利'].includes(label) ? 'business' : '';
+      const element = target ? button('', () => scrollToPage(target)) : document.createElement('div');
+      element.className = 'menu-item' + (group ? ' group' : '');
+      if (group && ((view === 'partner' && label === '合营代理管理') || (view === 'business' && label === '代理中心'))) element.classList.add('open');
+      const prefix = document.createElement('span');
+      prefix.textContent = icon;
+      prefix.setAttribute('aria-hidden', 'true');
+      const suffix = document.createElement('span');
+      suffix.className = 'arrow';
+      suffix.textContent = arrow;
+      suffix.setAttribute('aria-hidden', 'true');
+      element.append(prefix, label, suffix);
+      nav.append(element);
+    });
+  }
+
+  function syncDates() {
+    for (const name of ['start', 'end']) form.elements[name].classList.toggle('filled', Boolean(form.elements[name].value));
+  }
+
+  function restorePage() {
+    const partner = view === 'partner';
+    const agent = partner ? '合营代理' : '代理';
+    byId('shell').dataset.mode = view;
+    byId('business-tab').hidden = partner;
+    byId('identity-label').textContent = partner ? '关键字：' : '代理ID：';
+    byId('identity').placeholder = partner ? '请输入账号或ID' : '请输入ID';
+    byId('type-field').hidden = partner;
+    byId('type').disabled = partner;
+    byId('agent-id').textContent = agent + 'ID';
+    byId('agent-account').textContent = agent + '账号';
+    byId('management').textContent = partner ? '操作' : '管理';
+    const widths = partner ? [5.6, 11.2, 13, 9.4, 9.1, 16.7, 7.5, 17.7, 10] : [6.4, 10.4, 10.8, 10.8, 8, 19.1, 8.7, 14.9, 11];
+    const columns = byId('columns');
+    columns.replaceChildren(...widths.map(width => {
+      const column = document.createElement('col');
+      column.style.width = width + '%';
+      return column;
+    }));
+    tabs.forEach(tab => {
+      if (tab.dataset.view === view) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    });
+    byId('menu-search').value = '';
+    for (const field of fieldNames) form.elements[field].value = states[view].filters[field];
+    byId('date-error').hidden = true;
+    form.elements.end.removeAttribute('aria-invalid');
+    syncDates();
+    renderMenu();
+    render();
+  }
+
+  function scrollToPage(target) {
+    if (target !== view) window.parent.postMessage({ type: 'welfare-page', view: target }, '*');
+  }
+
+  document.querySelectorAll('[data-view]').forEach(control => control.addEventListener('click', () => {
+    const menu = byId('page-menu');
+    if (menu.matches(':popover-open')) menu.hidePopover();
+    scrollToPage(control.dataset.view);
+  }));
+  byId('refresh').addEventListener('click', () => {
+    states[view] = newState();
+    restorePage();
+  });
+  byId('menu-search').addEventListener('input', renderMenu);
+  for (const name of ['start', 'end']) form.elements[name].addEventListener('input', syncDates);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const filters = Object.fromEntries(fieldNames.map(name => [name, form.elements[name].value.trim()]));
+    if (filters.start && filters.end && filters.start > filters.end) {
+      byId('date-error').hidden = false;
+      form.elements.end.setAttribute('aria-invalid', 'true');
+      form.elements.end.focus();
+      return;
+    }
+    byId('date-error').hidden = true;
+    form.elements.end.removeAttribute('aria-invalid');
+    if (view === 'partner') filters.type = '';
+    form.elements.remark.value = filters.remark;
+    states[view] = { filters, page: 1 };
+    render();
+  });
+
+  byId('export').addEventListener('click', () => {
+    const headers = [...document.querySelectorAll('thead th')].slice(0, 8).map(cell => cell.textContent);
+    const rows = matchingRows(states[view].filters).map(row => row.map((value, index) => index === 4 ? (value / 100).toFixed(2) : value));
+    const csv = [headers, ...rows].map(row => row.map(value => {
+      const cell = String(value);
+      const safe = /^[\s]*[=+\-@]/.test(cell) ? "'" + cell : cell;
+      return '"' + safe.replaceAll('"', '""') + '"';
+    }).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = (view === 'partner' ? '合营代理福利' : '业务福利') + '.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  const dialog = byId('record-dialog');
+  const editor = byId('record-form');
+  let activeRecord;
+  let deleting = false;
+  function openRecord(title, record) {
+    activeRecord = record;
+    deleting = title === '删除记录';
+    byId('record-heading').textContent = title;
+    byId('record-inputs').hidden = deleting;
+    byId('delete-message').hidden = !deleting;
+    for (const name of ['agent', 'account', 'amount', 'note']) editor.elements[name].disabled = deleting;
+    editor.elements.agent.value = record?.[1] ?? '';
+    editor.elements.account.value = record?.[2] ?? '';
+    editor.elements.amount.value = record ? (record[4] / 100).toFixed(2) : '';
+    editor.elements.note.value = record?.[7] ?? '';
+    dialog.showModal();
+  }
+  byId('add').addEventListener('click', () => openRecord('添加记录'));
+  byId('cancel-record').addEventListener('click', () => dialog.close());
+  editor.addEventListener('submit', event => {
+    event.preventDefault();
+    const records = sampleRows[view];
+    if (deleting) records.splice(records.indexOf(activeRecord), 1);
+    else {
+      const record = activeRecord ?? [
+        Math.max(5223, ...records.map(row => row[0])) + 1, '', '',
+        view === 'partner' ? '合营福利' : '福利', 0,
+        new Date().toLocaleString('sv-SE'), 'bulu', ''
+      ];
+      record[1] = editor.elements.agent.value.trim();
+      record[2] = editor.elements.account.value.trim();
+      record[4] = Math.round(Number(editor.elements.amount.value) * 100);
+      record[7] = editor.elements.note.value.trim();
+      if (!activeRecord) records.unshift(record);
+    }
+    dialog.close();
+    render();
+  });
+  byId('requirements').hidden = view !== 'partner';
+  restorePage();
+</script>
+</template>
+<script>
+  const frames = {
+    partner: document.getElementById('partner-page'),
+    business: document.getElementById('business-page')
+  };
+  const styles = document.getElementById('welfare-style').innerHTML;
+  const page = document.getElementById('welfare-page').innerHTML;
+  for (const [view, frame] of Object.entries(frames)) {
+    frame.srcdoc = '<!doctype html><html lang="zh-CN" data-welfare-view="' + view + '"><head>' +
+      '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>' + frame.title + '</title>' + styles + '</head><body>' + page + '</body></html>';
+  }
+  window.addEventListener('message', event => {
+    if (!Object.values(frames).some(frame => frame.contentWindow === event.source)) return;
+    if (event.data?.type !== 'welfare-page' || !Object.hasOwn(frames, event.data.view)) return;
+    frames[event.data.view].scrollIntoView({ block: 'start' });
+  });
+</script>
+</body>
+</html>
