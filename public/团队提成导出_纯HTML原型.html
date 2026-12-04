@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合营代理团队游戏提成 · 导出原型</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #444; font: 13px Arial, "PingFang SC", "Microsoft YaHei", sans-serif; background: #fff; border-top: 2px solid #30314c; }
+  button, select, input { font: inherit; }
+  button, select, input[type=checkbox] { cursor: pointer; }
+  :focus-visible { outline: 2px solid #078bc5; outline-offset: 2px; }
+  .shell { display: grid; grid-template-columns: 170px minmax(0, 1fr); min-height: calc(100vh - 2px); }
+  aside { background: #f7f7f8; border-right: 1px solid #d5d6da; }
+  .menu-search { margin: 6px; width: calc(100% - 12px); height: 27px; }
+  .menu-heading, .menu-item { display: block; border-top: 1px solid #e1e1e3; padding: 8px 12px; }
+  .menu-heading { color: #5b5c8f; background: #f0f1f3; }
+  .menu-item { padding-left: 22px; background: #fdfdfd; }
+  .menu-item.current { color: #156789; background: #e9f4fa; border-left: 3px solid #1595c5; padding-left: 19px; }
+  .top { display: flex; gap: 1px; min-height: 35px; border-bottom: 1px solid #e2e4e6; background: #fafbfc; }
+  .top span { padding: 8px 15px; color: #606291; background: #edf0f2; font-weight: 600; }
+  .top .current { background: #dce6ea; }
+  .content { padding: 18px 28px 28px 19px; }
+  h1 { font-size: 13px; font-weight: 400; margin: 0; border-bottom: 1px solid #d9dadd; }
+  h1 span { display: inline-block; border: 1px solid #d9dadd; border-bottom: 0; border-radius: 3px 3px 0 0; padding: 8px 10px; }
+  .platforms, .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+  .platforms { margin: 19px 0 15px; }
+  .platforms button, .tabs button, .link { padding: 6px 10px; border: 0; background: transparent; color: #5b5d95; }
+  .platforms button[aria-pressed=true] { background: #1596c5; color: white; border-radius: 4px; font-weight: 600; }
+  .tabs { gap: 1px; border-bottom: 1px solid #dadbdd; }
+  .tabs button { padding: 11px 21px; color: #008dca; border: 1px solid transparent; border-bottom-width: 2px; }
+  .tabs button[aria-selected=true] { background: #e5f4fc; border-color: #d8dce0; border-bottom-color: #00a5e0; border-radius: 4px 4px 0 0; font-weight: 700; }
+  .panel { margin-top: 18px; padding: 16px 18px; border: 1px solid #e0e0e3; background: #f4f4f5; border-radius: 3px; }
+  .actions, form, label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  form { column-gap: 17px; }
+  .hint { color: #666; margin: 11px 0 2px; font-size: 11px; line-height: 1.5; }
+  input:not([type=checkbox]), select { height: 31px; color: #444; background: white; border: 1px solid #cfd0d4; border-radius: 3px; padding: 0 9px; }
+  input[name=agent] { width: 108px; }
+  select { min-width: 90px; }
+  select[name=game] { min-width: 125px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 33px; padding: 0 14px; border: 1px solid #d1d1d5; border-radius: 3px; color: #45454b; background: white; }
+  .dark { color: white; background: #373651; border-color: #373651; font-weight: 600; }
+  .export { color: white; background: #1287b8; border-color: #1287b8; font-weight: 600; }
+  .export:hover { background: #116f97; }
+  .actions .btn, .actions input { cursor: default; }
+  .actions .arrow { padding: 0 3px; color: #777; }
+  .search-actions { display: flex; align-items: center; gap: 8px; }
+  .summary { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px; padding: 26px 8px; font-weight: 600; }
+  .orange { color: #c34909; }
+  .purple { color: #5836a0; }
+  .blue { color: #0568bd; }
+  .table-wrap { overflow-x: auto; border: 1px solid #d9d9dc; border-radius: 4px; }
+  table { width: 100%; min-width: 1160px; border-collapse: collapse; font-size: 12px; }
+  th, td { border-right: 1px solid #dedee1; border-bottom: 1px solid #dedee1; padding: 9px 8px; text-align: center; height: 45px; white-space: nowrap; }
+  th { font-weight: 700; background: #f7f7f8; }
+  td:last-child, th:last-child { border-right: 0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .money { color: #0085bb; font-weight: 700; }
+  .status { display: inline-block; border-radius: 3px; padding: 4px 6px; background: #fdf3df; color: #975400; }
+  .status.done { background: #e8f5f0; color: #217458; }
+  .status.cancelled { background: #f0f0f2; color: #60616c; }
+  input[type=checkbox] { width: 16px; height: 16px; vertical-align: middle; accent-color: #1387b8; }
+  .empty { height: 95px; color: #686973; }
+  .pagination { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .pagination button:disabled { cursor: default; opacity: .46; }
+  #notice { position: fixed; right: 28px; bottom: 24px; padding: 12px 16px; color: #fff; background: #33354d; border-radius: 5px; box-shadow: 0 4px 16px #24243826; z-index: 2; }
+  dialog { max-width: calc(100vw - 32px); border: 1px solid #d9d9dc; border-radius: 5px; color: #444; }
+  dialog::backdrop { background: #23263c55; }
+  dialog dl { display: grid; grid-template-columns: auto auto; gap: 9px 20px; margin: 16px 0; }
+  dialog dd { margin: 0; }
+  @media (max-width: 850px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    aside { display: none; }
+    .content { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside aria-label="后台菜单">
+    <input class="menu-search" aria-label="搜索菜单" placeholder="⌕ 搜索菜单" disabled>
+    <div class="menu-heading">▣ 合营代理管理</div>
+    <div class="menu-item">› 平台报表</div><div class="menu-item">› 转账记录</div>
+    <div class="menu-item">› 申请列表</div><div class="menu-item">› 会员报表</div>
+    <div class="menu-item">› 合营代理管理</div><div class="menu-item">› 合营代理报表</div>
+    <div class="menu-item">› 合营配置</div><div class="menu-item">› 合营代理福利</div>
+    <div class="menu-item">› 合营代理提成报表</div><div class="menu-item">› 合营代理活动</div>
+    <div class="menu-item">› 团队统计</div><div class="menu-item">› 合营代理申请管理</div>
+    <div class="menu-item">› 快讯专属客服管理</div><div class="menu-item">› 代理关系历史查询</div>
+    <div class="menu-item current" aria-current="page">合营代理团队游戏提成</div>
+    <div class="menu-heading">▣ 三方游戏管理</div><div class="menu-heading">▣ 代理公告</div>
+    <div class="menu-heading">▣ 旺聊代理中心</div><div class="menu-heading">▣ 账务中心</div>
+    <div class="menu-heading">▣ 游戏管理</div><div class="menu-heading">▣ APP管理</div>
+  </aside>
+  <main>
+    <nav class="top" aria-label="后台页面"><span>首页</span><span>活动记录new</span><span>棋牌注单提成</span><span class="current">合营代理团队游戏提成</span></nav>
+    <div class="content">
+      <h1><span>合营代理团队游戏提成</span></h1>
+      <nav class="platforms" id="platforms" aria-label="游戏平台"></nav>
+      <div class="tabs" role="tablist" aria-label="团队提成">
+        <button type="button" role="tab" id="tab-list" aria-controls="commission-panel" data-tab="list" aria-selected="true">团队提成列表</button>
+        <button type="button" role="tab" id="tab-record" aria-controls="commission-panel" data-tab="record" aria-selected="false" tabindex="-1">团队提成记录</button>
+      </div>
+      <section id="commission-panel" role="tabpanel" aria-labelledby="tab-list">
+        <div id="batch" class="panel">
+          <div class="actions" title="原有操作区示意">
+            <input type="date" value="2026-12-03" aria-label="生成记录日期" disabled>
+            <button disabled class="btn dark">生成记录</button><span class="arrow">≫</span>
+            <button disabled class="btn">选择扣除0.05</button><button disabled class="btn">选择增加0.05</button><span class="arrow">≫</span>
+            <button disabled class="btn dark">选择审核</button><button disabled class="btn">批量取消</button><button disabled class="btn dark">一键处理</button>
+          </div>
+          <p class="hint">生成按钮只提交任务，任务运行后才会出现数据。重复生成只补缺失记录。点位调整单位为百分点，例如 0.30% 增加为 0.35%。</p>
+        </div>
+        <div class="panel">
+          <form id="filters"></form>
+        </div>
+        <div id="summary" class="summary"></div>
+        <div class="table-wrap" role="region" aria-label="团队提成表格" tabindex="0">
+          <table><thead id="headers"></thead><tbody id="rows"></tbody></table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<dialog id="details"><b>游戏详情</b><dl></dl><form method="dialog"><button class="btn">关闭</button></form></dialog>
+<script>
+  const $ = id => document.getElementById(id);
+  const platforms = ['加拿大28','分分28','比特28','俄勒冈28','秒秒28','电子','真人','体育','电竞','棋牌','捕鱼','彩票','六合彩-香港','六合彩-澳门','六合彩-极速','加拿大牛牛','分分彩','比特分分彩','红包'];
+  const pageNames = { list: '团队提成列表', record: '团队提成记录' };
+
+  // 两个页签分别定义字段。表头、行数据和 CSV 共同使用这组定义。
+  const columns = {
+    list: [['id','ID'],['agent','代理UID'],['user','下注用户UID（用户名）']],
+    record: [['id','ID'],['agent','代理UID'],['user','UID(用户名)']]
+  };
+  const commonColumns = [
+    ['mode','代理模式'],['platform','游戏分类'],['game','游戏名称'],['bets','注单数'],
+    ['amount','投注金额','num'],['valid','有效投注','num'],['win','输赢金额','num'],
+    ['rate','提成比例'],['commission','提成金额','num money'],['status','状态'],['date','结算日期']
+  ];
+  columns.list.push(...commonColumns, ['time','操作时间'], ['note','备注']);
+  columns.record.push(...commonColumns);
+
+  const row = (id, agent, day, amount, rate, { status = '待审核', room = '2.8', note = '', platform = '秒秒28', color = '', win = -amount, bets = 1 } = {}) => ({
+    id: String(id), agent: String(agent), user: (48002000 + id) + '（demo_' + id + '）',
+    mode: '合营代理', platform, game: platform.endsWith('28') ? platform + '-' + room : platform,
+    bets, amount, valid: amount, win, rate, commission: Math.round(amount * rate) / 100,
+    status, date: day, time: day + ' 18:26:13', note, color
+  });
+  const data = {
+    list: [
+      row(151,48001306,'2026-11-17',2000,3.35,{ color:'红色' }),
+      row(150,48001179,'2026-11-17',2000,3.30),
+      row(149,48001179,'2026-11-17',2000,3.30,{ color:'蓝色' }),
+      row(148,48001179,'2026-11-17',2000,3.30),
+      row(147,48001179,'2026-11-17',4000,3.30,{ bets:2 }),
+      row(146,48001179,'2026-11-17',4000,3.30,{ bets:2, color:'红色' }),
+      row(3,48009988,'2026-10-22',3000,3.05,{ room:'3.2', note:'示例复核, “活动结算”' }),
+      row(2,48001179,'2026-10-20',1200,3.05,{ room:'3.2', win:240 }),
+      row(1,48001179,'2026-10-20',800,3.05,{ room:'3.2', win:135 }),
+      row(152,48001306,'2026-11-17',1800,3.20,{ platform:'加拿大28' })
+    ],
+    record: [
+      row(145,48001179,'2026-11-16',3000,3.30,{ status:'已发放', bets:2 }),
+      row(144,48001179,'2026-11-16',2000,3.30,{ status:'已发放' }),
+      row(143,48001306,'2026-11-15',1500,3.35,{ status:'已取消' }),
+      row(142,48009988,'2026-10-22',2200,3.05,{ status:'已发放', room:'3.2' }),
+      row(141,48001306,'2026-11-15',1300,3.20,{ status:'已发放', platform:'加拿大28' })
+    ]
+  };
+  const views = {
+    list: { query: {}, page: 1, size: 7 },
+    record: { query: { start:'2026-10-01', end:'2026-12-03' }, page: 1, size: 7 }
+  };
+  const moneyDigits = { amount: 2, valid: 4, win: 2, rate: 2, commission: 2 };
+  const selected = new Set();
+  let tab = 'list';
+  let platform = '秒秒28';
+  let noticeTimer;
+
+  function format(item, key) {
+    return Object.hasOwn(moneyDigits, key) ? item[key].toFixed(moneyDigits[key]) + (key === 'rate' ? '%' : '') : String(item[key]);
+  }
+
+  function field(tag, attributes, content) {
+    const element = document.createElement(tag);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    if (content !== undefined) element.textContent = content;
+    return element;
+  }
+
+  function showNotice(message) {
+    clearTimeout(noticeTimer);
+    $('notice').hidden = false;
+    $('notice').textContent = message;
+    noticeTimer = setTimeout(() => { $('notice').hidden = true; }, 3500);
+  }
+
+  function renderPlatforms() {
+    $('platforms').replaceChildren(...platforms.map(name => {
+      const button = field('button', { type:'button', 'aria-pressed':name === platform }, name);
+      button.addEventListener('click', () => {
+        platform = name;
+        for (const view of Object.values(views)) {
+          delete view.query.game;
+          view.page = 1;
+        }
+        selected.clear();
+        renderPlatforms();
+        renderFilters();
+        renderTable();
+        $('platforms').querySelector('[aria-pressed=true]').focus();
+      });
+      return button;
+    }));
+  }
+
+  function renderFilters() {
+    const query = views[tab].query;
+    const containers = [];
+    const attach = (label, control) => {
+      const wrapper = field('label', {}, label);
+      wrapper.append(control);
+      containers.push(wrapper);
+    };
+    const input = (name, type, label, attrs = {}) => {
+      attach(label, field('input', { name, type, value: query[name] || '', ...attrs }));
+    };
+    const select = (name, label, placeholder, options) => {
+      const control = field('select', { name, 'aria-label':label || placeholder });
+      control.add(new Option(placeholder, ''));
+      for (const option of options) control.add(new Option(option, option));
+      control.value = query[name] || '';
+      attach(label, control);
+    };
+
+    if (tab === 'record') {
+      input('start', 'date', '投注结算日期', { required:'' });
+      input('end', 'date', '至', { required:'', 'aria-label':'投注结算结束日期' });
+    }
+    input('agent', 'text', '代理UID', { placeholder:'请输入代理ID', inputmode:'numeric' });
+    const games = [...new Set(data[tab].filter(item => item.platform === platform).map(item => item.game))];
+    if (tab === 'list') select('profit', '', '盈亏情况', ['盈利','亏损']);
+    select('game', tab === 'list' ? '游戏类型' : '游戏名称', '所有类型', games);
+    if (tab === 'list') {
+      select('mode', '代理模式', '全部', ['合营代理']);
+      select('color', '用户标识颜色', '全部', ['红色','蓝色']);
+    } else {
+      select('mode', '账号类型', '全部类型', ['合营代理']);
+      select('status', '状态', '全部', ['已发放','已取消']);
+    }
+    const buttons = field('div', { class:'search-actions' });
+    const exportButton = field('button', { type:'button', class:'btn export', id:'export', title:'导出当前查询的全部结果（CSV）' }, '↓ 导出');
+    exportButton.onclick = exportCsv;
+    buttons.append(field('button', { class:'btn dark', type:'submit' }, tab === 'list' ? '搜索' : '查询'), exportButton);
+    $('filters').replaceChildren(...containers, buttons);
+  }
+
+  $('filters').addEventListener('submit', event => {
+    event.preventDefault();
+    const query = Object.fromEntries(new FormData(event.currentTarget));
+    if (tab === 'record' && query.start > query.end) {
+      showNotice('开始日期须早于或等于结束日期');
+      return;
+    }
+    query.agent = query.agent.trim();
+    views[tab].query = query;
+    views[tab].page = 1;
+    selected.clear();
+    renderTable();
+  });
+
+  function matchingRows() {
+    const query = views[tab].query;
+    return data[tab].filter(item => item.platform === platform &&
+      (!query.agent || item.agent.includes(query.agent)) &&
+      ['game','mode','color','status'].every(key => !query[key] || item[key] === query[key]) &&
+      (!query.start || item.date >= query.start) &&
+      (!query.end || item.date <= query.end) &&
+      (!query.profit || (query.profit === '盈利' ? item.win < 0 : item.win > 0))
+    );
+  }
+
+  function renderTable() {
+    const items = matchingRows();
+    const view = views[tab];
+    const maxPage = Math.max(1, Math.ceil(items.length / view.size));
+    const start = (view.page - 1) * view.size;
+    const pageItems = items.slice(start, start + view.size);
+    const headers = columns[tab].map(([, label]) => field('th', { scope:'col' }, label));
+    $('headers').replaceChildren(field('tr', {}));
+    const heading = $('headers').firstElementChild;
+    heading.append(...headers, field('th', { scope:'col' }, '操作'));
+    const selectAll = field('input', { type:'checkbox', 'aria-label':'选择本页全部记录' });
+    const rowChecks = [];
+    if (tab === 'list') {
+      const checkHeading = field('th', { scope:'col' });
+      checkHeading.append(selectAll);
+      heading.prepend(checkHeading);
+    }
+
+    const updateChecks = () => {
+      const count = pageItems.filter(item => selected.has(item.id)).length;
+      selectAll.disabled = pageItems.length === 0;
+      selectAll.checked = count > 0 && count === pageItems.length;
+      selectAll.indeterminate = count > 0 && count < pageItems.length;
+    };
+    const setSelected = (id, checked) => checked ? selected.add(id) : selected.delete(id);
+    const rows = pageItems.map(item => {
+      const tr = field('tr', {});
+      if (tab === 'list') {
+        const check = field('input', { type:'checkbox', 'aria-label':'选择记录 ' + item.id });
+        check.checked = selected.has(item.id);
+        check.onchange = () => { setSelected(item.id, check.checked); updateChecks(); };
+        rowChecks.push(check);
+        const cell = field('td', {});
+        cell.append(check);
+        tr.append(cell);
+      }
+      for (const [key, , className = ''] of columns[tab]) {
+        const value = format(item, key);
+        const cell = field('td', { class:className });
+        if (key === 'status') {
+          const style = { '已发放':' done', '已取消':' cancelled' };
+          cell.append(field('span', { class:'status' + (style[value] || '') }, value));
+        } else {
+          cell.textContent = value;
+        }
+        tr.append(cell);
+      }
+      const action = field('td', {});
+      const detail = field('button', { type:'button', class:'link' }, '游戏详情');
+      detail.onclick = () => {
+        $('details').querySelector('dl').replaceChildren(...columns[tab]
+          .filter(([key]) => ['id','game','bets','valid','date'].includes(key))
+          .flatMap(([key, label]) => [field('dt', {}, label), field('dd', {}, format(item, key))]));
+        $('details').showModal();
+      };
+      action.append(detail);
+      tr.append(action);
+      return tr;
+    });
+    selectAll.onchange = () => {
+      pageItems.forEach((item, index) => {
+        setSelected(item.id, selectAll.checked);
+        rowChecks[index].checked = selectAll.checked;
+      });
+      updateChecks();
+    };
+    updateChecks();
+    if (!rows.length) {
+      const empty = field('tr', {});
+      empty.append(field('td', { colspan:heading.children.length, class:'empty' }, '暂无符合条件的数据'));
+      rows.push(empty);
+    }
+    $('rows').replaceChildren(...rows);
+
+    $('summary').replaceChildren(...[
+      ['orange','有效投注',items.reduce((sum, item) => sum + item.valid, 0).toFixed(4)],
+      ['purple','输赢情况',items.reduce((sum, item) => sum + item.win, 0).toFixed(2)],
+      ['orange','提成金额',items.reduce((sum, item) => sum + item.commission, 0).toFixed(2)],
+      ['blue','投注总人数',new Set(items.map(item => item.user)).size]
+    ].map(([color, label, value]) => field('span', { class:color }, label + '：　' + value)));
+
+    const previous = field('button', { class:'btn', type:'button' }, '上一页');
+    const next = field('button', { class:'btn', type:'button' }, '下一页');
+    previous.disabled = view.page === 1;
+    next.disabled = view.page === maxPage;
+    previous.onclick = () => { view.page--; renderTable(); };
+    next.onclick = () => { view.page++; renderTable(); };
+    $('pagination').replaceChildren(field('span', {}, '共 ' + items.length + ' 条 · ' + view.page + ' / ' + maxPage + ' 页'), previous, next);
+  }
+
+  function exportCsv() {
+    const items = matchingRows();
+    if (!items.length) {
+      showNotice('暂无可导出的数据');
+      return;
+    }
+    const fields = columns[tab];
+    const sheet = [fields.map(([, label]) => label), ...items.map(item => fields.map(([key]) => format(item, key)))];
+    const csv = '\uFEFF' + sheet.map(line => line.map(value => '"' + value.replaceAll('"', '""') + '"').join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+    const download = field('a', { href:url, download:pageNames[tab] + '_' + platform + '.csv' });
+    document.body.append(download);
+    download.click();
+    download.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showNotice('已导出 ' + items.length + ' 条记录');
+  }
+
+  const tabs = [...document.querySelectorAll('[data-tab]')];
+  function selectTab(button) {
+    tab = button.dataset.tab;
+    for (const candidate of tabs) {
+      candidate.setAttribute('aria-selected', candidate === button);
+      candidate.tabIndex = candidate === button ? 0 : -1;
+    }
+    $('commission-panel').setAttribute('aria-labelledby', button.id);
+    $('batch').hidden = tab === 'record';
+    $('notice').hidden = true;
+    selected.clear();
+    renderFilters();
+    renderTable();
+  }
+  for (const button of tabs) {
+    button.onclick = () => selectTab(button);
+    button.onkeydown = event => {
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const target = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs.at(-1) : tabs.find(other => other !== button);
+      selectTab(target);
+      target.focus();
+    };
+  }
+
+  renderPlatforms();
+  selectTab(tabs[0]);
+</script>
+</body>
+</html>
