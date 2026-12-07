@@ -40,11 +40,12 @@
   select[name=game] { min-width: 125px; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 33px; padding: 0 14px; border: 1px solid #d1d1d5; border-radius: 3px; color: #45454b; background: white; }
   .dark { color: white; background: #373651; border-color: #373651; font-weight: 600; }
-  .export { color: white; background: #1287b8; border-color: #1287b8; font-weight: 600; }
+  .export { position: relative; color: white; background: #1287b8; border-color: #1287b8; font-weight: 600; }
+  .export::after { content: ""; position: absolute; inset: -7px; border: 3px solid #ff271e; pointer-events: none; }
   .export:hover { background: #116f97; }
   .actions .btn, .actions input { cursor: default; }
   .actions .arrow { padding: 0 3px; color: #777; }
-  .search-actions { display: flex; align-items: center; gap: 8px; }
+  .search-actions { display: flex; align-items: center; gap: 14px; }
   .summary { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px; padding: 26px 8px; font-weight: 600; }
   .orange { color: #c34909; }
   .purple { color: #5836a0; }
@@ -64,6 +65,10 @@
   .empty { height: 95px; color: #686973; }
   .pagination { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
   .pagination button:disabled { cursor: default; opacity: .46; }
+  .requirements { margin-top: 24px; padding: 16px 18px; background: #f7fafc; border: 1px solid #dce7ee; border-left: 3px solid #1596c5; border-radius: 4px; line-height: 1.7; }
+  .requirements h2 { margin: 0 0 6px; color: #255470; font-size: 15px; }
+  .requirements ul { margin: 0; padding-left: 20px; }
+  .requirements li + li { margin-top: 4px; }
   #notice { position: fixed; right: 28px; bottom: 24px; padding: 12px 16px; color: #fff; background: #33354d; border-radius: 5px; box-shadow: 0 4px 16px #24243826; z-index: 2; }
   dialog { max-width: calc(100vw - 32px); border: 1px solid #d9d9dc; border-radius: 5px; color: #444; }
   dialog::backdrop { background: #23263c55; }
@@ -121,6 +126,15 @@
         </div>
         <div class="pagination" id="pagination"></div>
       </section>
+      <section class="requirements" aria-labelledby="requirements-title">
+        <h2 id="requirements-title">需求说明</h2>
+        <ul>
+          <li><strong>适用范围</strong>　合营代理团队游戏提成下的所有游戏平台均须支持导出。页面现有的每个游戏平台，以及各平台下可查询的所有游戏类型、游戏名称和倍场，均适用同一导出规则。</li>
+          <li><strong>导出入口</strong>　每个游戏平台的「团队提成列表」和「团队提成记录」均在「搜索」或「查询」旁显示「导出」按钮。</li>
+          <li><strong>导出范围</strong>　下载当前页签、当前游戏平台及已提交筛选条件匹配的全部结果，包含其他分页。列表勾选仅用于批量处理。查询结果为空时提示「暂无可导出的数据」。</li>
+          <li><strong>导出字段</strong>　生成 CSV，字段名称、顺序及显示值与当前页签的列表一致。勾选列、操作列和统计汇总不写入文件。</li>
+        </ul>
+      </section>
     </div>
   </main>
 </div>
@@ -171,6 +185,12 @@
       row(141,48001306,'2026-11-15',1300,3.20,{ status:'已发放', platform:'加拿大28' })
     ]
   };
+  // 为其余平台补充演示数据，使每个平台的两个导出入口都能实际下载。
+  platforms.forEach((name, index) => {
+    if (['加拿大28', '秒秒28'].includes(name)) return;
+    data.list.push(row(200 + index, 48001306, '2026-11-17', 1800, 3.20, { platform:name }));
+    data.record.push(row(300 + index, 48001306, '2026-11-15', 1300, 3.20, { platform:name, status:'已发放' }));
+  });
   const views = {
     list: { query: {}, page: 1, size: 7 },
     record: { query: { start:'2026-10-01', end:'2026-12-03' }, page: 1, size: 7 }
