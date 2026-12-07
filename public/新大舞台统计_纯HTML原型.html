@@ -81,8 +81,11 @@ tbody tr:hover{background:#edf5ff}
 #visit-table{min-width:650px}
 #visit-table td{height:25px;padding:2px 4px}
 #visit-table th:nth-child(2){width:25%}
-.member-label,.row-link{color:#287bc9}
-.row-link{background:none;border:0;padding:0;text-decoration:underline;overflow-wrap:anywhere}
+.member-label,.member-status{color:#287bc9}
+.member-status{padding:0;border:0;background:none;white-space:nowrap}
+.member-name-line{display:flex;justify-content:center;align-items:baseline}
+.member-name-line .row-link{min-width:0}
+.row-link{background:none;border:0;padding:0;text-decoration:none;overflow-wrap:anywhere}
 .income{color:#45995d}.outgoing{color:#cb514b}
 .pager{min-height:30px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;padding:3px 4px}
 .pager button,.pager select{height:23px;border:1px solid var(--line);background:white;border-radius:2px}
@@ -139,6 +142,48 @@ dialog footer{margin-top:14px;text-align:right}
 .backend-field-table th,.backend-field-table td{padding:6px 8px;white-space:normal;overflow-wrap:anywhere}
 .backend-field-table thead th{position:static;background:#f3f5f8}
 .backend-field-table tbody th{position:static;width:27%;background:transparent}
+.backend-requirements-body h4{font-size:13px;margin:12px 0 5px}
+.backend-requirements-body ul{margin:0;padding-left:18px}
+.backend-requirements-body li+li{margin-top:4px}
+.metric-source-tag{display:inline-block;margin-inline-end:6px;padding:1px 5px;border-radius:3px;font-weight:700}
+.local-tracking-tag{background:#fff0f0;color:#a61b2b}
+.stage-api-tag{background:#eaf4ff;color:#175c9f}
+#member-mark-dialog{width:min(448px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0}
+.member-mark-title{background:#f3f5f6}
+.member-mark-fields{display:grid;grid-template-columns:106px minmax(0,1fr);gap:12px;padding:12px 18px 18px}
+.member-mark-field-label{text-align:right;padding-top:4px}
+.member-mark-fields input[readonly],.member-mark-fields textarea{border:1px solid #c8cdd2;border-radius:2px;padding:5px 7px;font:inherit}
+.member-mark-fields input[readonly]{width:min(165px,100%);background:#eee}
+.member-mark-fields textarea{width:min(233px,100%);height:224px;resize:vertical}
+.member-mark-colors{display:grid;gap:2px}
+.member-mark-colors label{display:flex;align-items:center;gap:8px}
+.member-mark-colors input{margin:0 8px 0 0}
+.mark-swatch{width:15px;height:15px;flex:none;background:var(--swatch)}
+footer.member-mark-actions{margin:0;padding:10px 18px 10px 136px;border-top:1px solid var(--line);background:#f3f5f6;text-align:left}
+#tip-limits-dialog{width:min(882px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:0;background:transparent}
+#tip-limits-dialog[open]{display:grid;grid-template-columns:minmax(0,590px) minmax(0,280px);gap:12px;align-items:start}
+.limits-panel,.limits-notes{min-width:0;border:1px solid var(--line);border-radius:5px;background:#fff}
+.limits-notes{padding:12px 14px;overflow-wrap:anywhere}
+.limits-notes h3{margin:0 0 8px;font-size:13px}
+.limits-notes ul{margin:0;padding-left:17px}
+.limits-notes li+li{margin-top:7px}
+.limits-title,.member-mark-title{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
+.limits-title h2,.member-mark-title h2{margin:0}
+.limits-title button,.member-mark-title button{width:28px;height:26px;padding:0;border:0;background:none;font-size:17px}
+.limits-fields{display:grid;gap:18px;padding:18px 16px}
+.limits-row{display:grid;grid-template-columns:98px minmax(0,1fr);gap:8px;align-items:start}
+.limits-row>label{padding-top:4px}
+.limits-fields input,.limits-fields textarea{font:inherit}
+.limits-fields input:not([type=file]),.limits-fields textarea{width:100%;padding:5px 7px;border:1px solid #ccd5dd;border-radius:2px;background:#fff}
+.limits-fields input.limits-multiplier{width:min(135px,85%);margin-inline-end:6px}
+.limits-fields textarea{display:block;min-height:64px;resize:vertical}
+.limits-fields input[type=file]{flex:1 1 160px;min-width:0}
+.limits-import{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.limits-help{margin:5px 0 0;color:#68717e}
+.limits-warning{color:#ad2433}
+.limits-actions{display:flex;justify-content:flex-end;gap:8px;margin:0;padding:10px 16px;border-top:1px solid var(--line)}
+.limits-actions button{min-width:64px}
+.limit-saved{margin:6px 4px 0;color:#246d38}
 #frontend-preview{min-height:100svh;border-top:1px solid var(--line);background:#f3f5f8}
 #frontend-preview h2{font-size:14px;font-weight:500;margin:0}
 .frontend-requirements{width:calc(100% - 40px);max-width:1480px;margin:16px auto 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff}
@@ -183,11 +228,17 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
   #tip-filters,.visit-filters{grid-template-columns:minmax(0,1fr)}
   .filters .actions{justify-content:flex-start}
 }
+@media(max-width:760px){
+  #tip-limits-dialog[open]{grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:520px){
   .prototype-header{gap:8px;padding-inline:8px}
   .prototype-header strong{font-size:12px}
   .prototype-tabs button{padding-inline:8px}
   #prototype-header-context{display:none}
+  .limits-row{grid-template-columns:minmax(0,1fr);gap:4px}
+  .member-mark-fields{grid-template-columns:88px minmax(0,1fr);gap:10px;padding-inline:12px}
+  footer.member-mark-actions{padding-inline-start:110px}
   .filter-field{grid-template-columns:minmax(0,1fr);gap:3px}
   .filters{padding-inline:8px}
   .date-range{gap:2px}
@@ -238,10 +289,11 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
           <label class="filter-field"><span class="filter-label">交易类型</span><select name="direction"><option value="">全部</option><option>收入</option><option>支出</option></select></label>
           <label class="filter-field"><span class="filter-label">打赏来源</span><select name="source"><option value="">全部</option></select></label>
           <label class="filter-field"><span class="filter-label">打赏类型</span><select name="type"><option value="">全部</option><option>最后一舞</option></select></label>
-          <label class="filter-field"><span class="filter-label">打赏人类型</span><select name="memberType"><option value="">全部</option><option>内部</option><option>外部</option></select></label>
-          <div class="actions"><button class="btn primary" type="submit">搜索</button><button class="btn primary" type="button" data-export="tip">导出Excel</button><button class="btn" type="button" id="limits">限制配置</button></div>
+          <label class="filter-field"><span class="filter-label">打赏人类型</span><select name="memberType"><option value="">全部</option></select></label>
+          <div class="actions"><button class="btn primary" type="submit">搜索</button><button class="btn primary" type="button" data-export="tip">导出Excel</button><button class="btn" type="button" id="limits" aria-haspopup="dialog">限制/配置</button></div>
         </form>
         <p class="error" id="tip-error" role="alert" hidden>开始日期不能晚于结束日期。</p>
+        <p class="limit-saved" id="tip-limit-saved" role="status" hidden>限制/配置已在当前原型中保存。</p>
         <div class="metrics" id="tip-metrics" aria-live="polite"></div>
         <div class="panel">
           <div class="panel-head"><h2>打赏/支出金额统计</h2><div class="actions"><button type="button" id="columns" aria-label="配置表格列" title="配置表格列">⚙</button><button type="button" data-refresh="tip" aria-label="刷新打赏统计">↻</button></div></div>
@@ -252,26 +304,34 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
           <summary id="tip-fields-heading">后台需求说明 · 打赏/支出金额统计</summary>
           <div class="backend-requirements-body">
             <p>列表按资金流水展示打赏明细。被打赏方对应收入，打赏方对应支出。</p>
+            <p>「打赏来源」可选全部、商户1、商户2、商户3。「打赏人类型」可选全部、普通用户、官方，按发起打赏的一方筛选。</p>
             <p>分页默认显示 10 条，可切换为 20 或 40 条。重新搜索、更改排序或切换每页条数时回到第 1 页，导出范围为当前筛选的全部记录。</p>
             <table class="backend-field-table" aria-labelledby="tip-fields-heading">
               <thead><tr><th scope="col">列表字段</th><th scope="col">展示说明</th></tr></thead>
               <tbody>
                 <tr><th scope="row">Feed流 / 打赏人UID / 被打赏人UID</th><td>展示该笔记录关联的 Feed 流标识及人员角色。收入行标为「被打赏人」，支出行标为「打赏人」。</td></tr>
-                <tr><th scope="row">UID/标识会员 / 自身代理组/以上级代理标识</th><td>展示被打赏方会员 UID、会员标识、自身所属代理组和上级代理标识。</td></tr>
+                <tr><th scope="row">UID/标识会员/自身代理标识/上级代理标识</th><td>展示被打赏方会员 UID、用户名及其后的会员标识，以及自身代理标识和上级代理标识。点击 [未] 或 [已] 可打开「设置标识」。</td></tr>
                 <tr><th scope="row">被打赏人IP</th><td>展示记录中关联的被打赏方 IP，缺失时显示「---」。</td></tr>
                 <tr><th scope="row">动态内容</th><td>展示被打赏动态在现有列表中的内容标识，用于定位对应作品。</td></tr>
-                <tr><th scope="row">打赏人 / UID/标识会员 / 传统/合营/上级标识</th><td>展示打赏方会员 UID、会员标识，以及传统、合营和上级代理相关标识。</td></tr>
+                <tr><th scope="row">打赏人 / UID/标识会员 / 传统/合营/上级标识</th><td>展示打赏方会员 UID、用户名及其后的会员标识，以及传统、合营和上级代理相关标识。点击 [未] 或 [已] 可打开「设置标识」。</td></tr>
                 <tr><th scope="row">打赏人IP</th><td>展示打赏方发起该笔交易时记录的 IP。</td></tr>
                 <tr><th scope="row">VIP等级</th><td>展示该条记录关联的会员 VIP 等级，缺失时显示「---」。</td></tr>
                 <tr><th scope="row">交易类型</th><td>按资金方向显示「收入」或「支出」。</td></tr>
                 <tr><th scope="row">订单号</th><td>展示关联的打赏交易订单号，以便查询和核对流水。</td></tr>
                 <tr><th scope="row">打赏终端/时间</th><td>展示发起打赏的终端及交易时间，时间显示到秒。</td></tr>
-                <tr><th scope="row">打赏来源</th><td>展示发起该笔打赏的平台来源标识。</td></tr>
+                <tr><th scope="row">打赏来源</th><td>展示发起该笔打赏的商户名称，如商户1、商户2、商户3。</td></tr>
                 <tr><th scope="row">被打赏平台</th><td>展示收到打赏一侧的平台标识，供核对跨平台收入和支出。</td></tr>
                 <tr><th scope="row">打赏类型</th><td>展示该笔打赏所属的业务类型，取值沿用现网配置。</td></tr>
                 <tr><th scope="row">打赏金额</th><td>展示该条记录对应的打赏金额，人民币元，保留两位小数。资金方向由「交易类型」表示。</td></tr>
               </tbody>
             </table>
+            <h4>大舞台限制/配置</h4>
+            <ul id="tip-limit-rules">
+              <li><strong>打赏稽核倍数</strong>：仅适用于本平台用户大舞台收到打赏礼物金额。其他业务沿用原有稽核规则。留空时使用默认稽核，填写后按配置倍数执行。</li>
+              <li><strong>打赏限制</strong>：黑名单支持填写或导入用户名、UID，多个值以英文逗号分隔。加入后，该账户无法打赏他人。</li>
+              <li><strong>限制提示</strong>：受限账户尝试打赏时显示可配置的提示语，默认文案为「您当前账户已限制，无法打赏！」。</li>
+              <li><strong>账户规则</strong>：系统自动识别官方和陪玩账户。账户默认开启打赏，发起打赏时须具备可用余额。</li>
+            </ul>
           </div>
         </details>
       </section>
@@ -290,16 +350,16 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
         <details class="backend-requirements" id="visit-requirements" open>
           <summary id="visit-fields-heading">后台需求说明 · 大舞台访问统计</summary>
           <div class="backend-requirements-body">
-            <p>列表按统计日展示。访问事件范围、去重标识及统计日时区需由现网报表接口确认。</p>
+            <p>列表按统计日展示。访问事件范围、去重标识及统计日时区待确认。</p>
             <table class="backend-field-table" aria-labelledby="visit-fields-heading">
               <thead><tr><th scope="col">列表字段</th><th scope="col">展示说明</th></tr></thead>
               <tbody>
                 <tr><th scope="row">统计时间</th><td>展示该行对应的统计日期。</td></tr>
-                <tr><th scope="row">访问人数（去重）</th><td>当日访问大舞台的去重人数。</td></tr>
-                <tr><th scope="row">访问次数</th><td>当日访问大舞台的总次数，包含重复访问。</td></tr>
-                <tr><th scope="row">打赏人数</th><td>当日发起打赏的去重人数。</td></tr>
-                <tr><th scope="row">打赏次数</th><td>当日计入统计的打赏笔数。</td></tr>
-                <tr><th scope="row">打赏金额</th><td>当日计入统计的打赏金额合计，人民币元，保留两位小数。</td></tr>
+                <tr><th scope="row">访问人数（去重）</th><td><strong class="metric-source-tag local-tracking-tag">本平台自行埋点</strong>当日访问大舞台的去重人数。</td></tr>
+                <tr><th scope="row">访问次数</th><td><strong class="metric-source-tag local-tracking-tag">本平台自行埋点</strong>当日访问大舞台的总次数，包含重复访问。</td></tr>
+                <tr><th scope="row">打赏人数</th><td><strong class="metric-source-tag stage-api-tag">对接后由大舞台总后台接口提供</strong>当日发起打赏的去重人数。</td></tr>
+                <tr><th scope="row">打赏次数</th><td><strong class="metric-source-tag stage-api-tag">对接后由大舞台总后台接口提供</strong>当日计入统计的打赏笔数。</td></tr>
+                <tr><th scope="row">打赏金额</th><td><strong class="metric-source-tag stage-api-tag">对接后由大舞台总后台接口提供</strong>当日计入统计的打赏金额合计，人民币元，保留两位小数。</td></tr>
               </tbody>
             </table>
           </div>
@@ -416,6 +476,7 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
   <header><h2 id="frontend-preview-heading">前端页面原型</h2></header>
   <section class="frontend-requirements" aria-labelledby="frontend-requirements-heading">
     <h3 id="frontend-requirements-heading">需求说明</h3>
+    <p><strong>第一条 对接集团小程序大舞台功能【Feed流与平台对接】</strong></p>
     <p>前台上线地址 <a href="https://103.118.247.225:62411/" target="_blank" rel="noopener noreferrer">https://103.118.247.225:62411/</a></p>
     <p>打开前台后，可自行注册账号体验。页面布局与交互流程可参考线上页面。</p>
     <p>打赏完成后，进入「资金记录 → 账户明细」，在「类型选择」中选择「动态打赏」并确认，即可查看对应的资金变动。</p>
@@ -527,7 +588,77 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
   <button class="lightbox-close" type="button" aria-label="关闭截图预览" autofocus>×</button>
 </dialog>
 <dialog id="details"><h2 id="details-title"></h2><div id="details-body"></div><form method="dialog"><footer><button class="btn">关闭</button></footer></form></dialog>
+<dialog id="member-mark-dialog" aria-labelledby="member-mark-heading">
+  <div class="member-mark-title">
+    <h2 id="member-mark-heading">设置标识</h2>
+    <button id="member-mark-close" type="button" aria-label="关闭设置标识">×</button>
+  </div>
+  <form id="member-mark-form">
+    <div class="member-mark-fields">
+      <label class="member-mark-field-label" for="member-mark-name">用户名</label>
+      <input id="member-mark-name" name="username" readonly>
+      <span class="member-mark-field-label" id="member-mark-colors-label">用户标识颜色</span>
+      <div class="member-mark-colors" role="group" aria-labelledby="member-mark-colors-label">
+        <label><input type="checkbox" name="colors" value="red"><span class="mark-swatch" aria-hidden="true" style="--swatch:#ff2309"></span>不许嫖娼</label>
+        <label><input type="checkbox" name="colors" value="blue"><span class="mark-swatch" aria-hidden="true" style="--swatch:#1800ff"></span>不许赌博</label>
+        <label><input type="checkbox" name="colors" value="green"><span class="mark-swatch" aria-hidden="true" style="--swatch:#078600"></span>不许喝酒</label>
+        <label><input type="checkbox" name="colors" value="purple"><span class="mark-swatch" aria-hidden="true" style="--swatch:#a91de9"></span>不许抽烟</label>
+        <label><input type="checkbox" name="colors" value="orange"><span class="mark-swatch" aria-hidden="true" style="--swatch:#f3a000"></span>不许打枪</label>
+        <label><input type="checkbox" name="colors" value="black"><span class="mark-swatch" aria-hidden="true" style="--swatch:#000"></span>不许贪心</label>
+        <label><input type="checkbox" name="colors" value="gray"><span class="mark-swatch" aria-hidden="true" style="--swatch:#8f8f78"></span>不许发怒</label>
+        <label><input type="checkbox" name="colors" value="pink"><span class="mark-swatch" aria-hidden="true" style="--swatch:#ff00ad"></span>terrorist</label>
+        <label><input type="checkbox" name="colors" value="lime"><span class="mark-swatch" aria-hidden="true" style="--swatch:#80f600"></span>新备注</label>
+        <label><input type="checkbox" name="colors" value="yellow"><span class="mark-swatch" aria-hidden="true" style="--swatch:#fffc44"></span>匹配摸鱼行为不处理返水</label>
+      </div>
+      <label class="member-mark-field-label" for="member-mark-note">标识内容</label>
+      <textarea id="member-mark-note" name="note"></textarea>
+    </div>
+    <footer class="member-mark-actions"><button class="btn primary" type="submit">设置标识</button></footer>
+  </form>
+</dialog>
 <dialog id="column-dialog"><h2>配置表格列</h2><div id="column-choices"></div><form method="dialog"><footer><button class="btn primary">完成</button></footer></form></dialog>
+<dialog id="tip-limits-dialog" aria-labelledby="tip-limits-heading">
+  <div class="limits-panel">
+    <div class="limits-title">
+      <h2 id="tip-limits-heading">大舞台限制/配置</h2>
+      <button type="button" id="tip-limit-close" aria-label="关闭大舞台限制/配置">×</button>
+    </div>
+    <form id="tip-limits-form">
+      <div class="limits-fields">
+        <div class="limits-row">
+          <label for="tip-limit-multiplier">打赏稽核倍数</label>
+          <div>
+            <input class="limits-multiplier" id="tip-limit-multiplier" name="multiplier" type="number" min="0" step="any" inputmode="decimal" aria-describedby="tip-limit-multiplier-help">倍
+            <p class="limits-help" id="tip-limit-multiplier-help">留空时使用默认稽核，填写后按配置倍数执行。</p>
+          </div>
+        </div>
+        <div class="limits-row">
+          <label for="tip-limit-blacklist">大舞台黑名单</label>
+          <div>
+            <div class="limits-import">
+              <input id="tip-limit-file" type="file" accept=".csv,.txt,text/csv,text/plain" aria-label="导入大舞台黑名单">
+              <button class="btn primary" id="tip-limit-template" type="button">下载模板</button>
+            </div>
+            <textarea id="tip-limit-blacklist" name="blacklist" aria-describedby="tip-limit-blacklist-help"></textarea>
+            <p class="limits-help" id="tip-limit-blacklist-help">多个用户名或 UID 请用英文逗号分隔。支持 CSV 或 TXT 导入。<strong class="limits-warning">加入后限制打赏。</strong></p>
+            <p class="limits-help" id="tip-limit-import-status" role="status" hidden></p>
+          </div>
+        </div>
+        <div class="limits-row">
+          <label for="tip-limit-message">限制提示语</label>
+          <input id="tip-limit-message" name="message" type="text" value="您当前账户已限制，无法打赏！" required>
+        </div>
+      </div>
+      <footer class="limits-actions">
+        <button class="btn" type="button" id="tip-limit-cancel">取消</button>
+        <button class="btn primary" type="submit">确定</button>
+      </footer>
+    </form>
+  </div>
+  <section class="limits-notes" id="tip-limit-notes" aria-labelledby="tip-limit-notes-heading">
+    <h3 id="tip-limit-notes-heading">需求说明</h3>
+  </section>
+</dialog>
 <script>
 const $ = id => document.getElementById(id);
 const frontendLightbox = $('frontend-lightbox');
@@ -663,6 +794,8 @@ const visits = [
   ['2026-11-21',8,46,2,7,134.68],
   ['2026-11-20',14,75,0,0,0]
 ];
+const tipSources = ['商户1','商户2','商户3'];
+const tipMemberTypes = ['普通用户','官方'];
 const sampleTips = [
   ['17:58:52','835868009083999253','288230376151742317','demo_01','demo_21',1542433,2638515,'4323455642275869000',4,0.10],
   ['17:43:46','6341068275337961005','2882303761517485907','demo_02','demo_22',1888301,7937986,'5188146770730914000',2,0.10],
@@ -677,9 +810,12 @@ const tips = Array.from({length:26},(_,index) => {
   const day = visits[Math.floor(index / sampleTips.length)][0];
   const details = {
     recipient,recipientUid,sender,senderUid,feed,senderIp:'192.0.2.' + (30 + index),
-    time:day + ' ' + time, source:'6629298651489430118', platform:'6629298651489430118',
+    recipientStatus:'未',senderStatus:'未',
+    time:day + ' ' + time, source:tipSources[index % tipSources.length], platform:'6629298651489430118',
     order:'fr_6629298651489430118_' + String(index + 1).padStart(8,'0'),
-    type:'最后一舞', amount, memberType:index === 0 ? '内部' : '外部'
+    type:'最后一舞', amount,
+    memberType:tipMemberTypes[index % 4 === 0 ? 1 : 0],
+    memberGroup:index === 0 ? '内部0' : '外部0'
   };
   return [
     {...details,feedUid:recipientFeed,vip:'---',direction:'收入'},
@@ -689,7 +825,7 @@ const tips = Array.from({length:26},(_,index) => {
 
 const columns = {
   tip: [
-    ['Feed流\n打赏人UID/\n被打赏人UID','feedUid',8], ['UID/标识会员\n自身代理组/以上级代理标识','recipientUid',10],
+    ['Feed流\n打赏人UID/\n被打赏人UID','feedUid',8], ['UID/标识会员/自身代理标识/上级代理标识','recipientUid',10],
     ['被打赏人IP','recipientIp',5.5], ['动态内容','feed',10], ['打赏人\nUID/标识会员\n传统/合营/上级标识','senderUid',10],
     ['打赏人IP','senderIp',7], ['VIP等级','vip',4.5], ['交易类型','direction',5], ['订单号','order',8],
     ['打赏终端/时间','time',8,true], ['打赏来源','source',9], ['被打赏平台','platform',8],
@@ -703,7 +839,15 @@ const reports = {
   tip:{rows:tips,page:1,size:10,sort:'time',ascending:false,hidden:new Set(),filtered:false},
   visit:{rows:visits,page:1,size:40,sort:0,ascending:false,hidden:new Set()}
 };
-$('tip-filters').elements.source.add(new Option(tips[0].source));
+const memberMarks = new Map();
+function tipMemberStatus(row,field) {
+  if (memberMarks.has(String(row[field]))) return '已';
+  return field === 'recipientUid' ? row.recipientStatus : row.senderStatus;
+}
+for (const [field, options] of [['source',tipSources],['memberType',tipMemberTypes]]) {
+  const select = $('tip-filters').elements[field];
+  for (const option of options) select.add(new Option(option));
+}
 const money = amount => amount.toFixed(2);
 
 function getTipCell(row,key) {
@@ -711,8 +855,14 @@ function getTipCell(row,key) {
     case 'feedUid': return '<span class="member-label">' + (row.direction === '收入' ? '被打赏人' : '打赏人') + '</span><br>' + row.feedUid;
     case 'recipientUid':
     case 'senderUid': {
-      const member = key === 'recipientUid' ? row.recipient : row.sender;
-      return '<button class="row-link" data-member="' + member + '" data-uid="' + row[key] + '">' + row[key] + '<br>' + member + '</button><br>无/无<br>' + row.memberType + '0';
+      const isRecipient = key === 'recipientUid';
+      const member = isRecipient ? row.recipient : row.sender;
+      const status = tipMemberStatus(row,key);
+      const memberButton = '<button type="button" class="row-link" data-member="' + member + '" data-uid="' + row[key] + '">';
+      const statusButton = status ? '<button type="button" class="member-status" data-member-mark="' + member +
+        '" data-uid="' + row[key] + '" aria-haspopup="dialog" aria-label="设置标识：' + member + ' [' + status + ']">[' + status + ']</button>' : '';
+      return memberButton + row[key] + '</button><div class="member-name-line">' + memberButton + member +
+        '</button>' + statusButton + '</div>无/无<br>' + row.memberGroup;
     }
     case 'direction': return '<span class="' + (row.direction === '收入' ? 'income' : 'outgoing') + '">' + row.direction + '</span>';
     case 'time': return 'android<br>' + row.time;
@@ -856,6 +1006,11 @@ for (const key of ['tip','visit']) {
   document.querySelector('[data-refresh="' + key + '"]').onclick = () => applyFilters(key);
   $(key + '-table').onclick = event => {
     const sortButton = event.target.closest('[data-sort]');
+    const marker = event.target.closest('[data-member-mark]');
+    if (marker) {
+      openMemberMark(marker);
+      return;
+    }
     const member = event.target.closest('[data-member]');
     if (member) showDetails('会员信息', member.dataset.member + ' · UID ' + member.dataset.uid);
     if (!sortButton) return;
@@ -898,7 +1053,105 @@ function showDetails(title,message) {
   $('details-body').textContent = message;
   $('details').showModal();
 }
-$('limits').onclick = () => showDetails('限制配置','此原型仅展示限制配置入口。');
+const memberMarkDialog = $('member-mark-dialog');
+const memberMarkForm = $('member-mark-form');
+const memberMarkColors = [...memberMarkForm.querySelectorAll('[name=colors]')];
+let memberMarkUid = '';
+function openMemberMark(button) {
+  memberMarkUid = button.dataset.uid;
+  const saved = memberMarks.get(memberMarkUid);
+  memberMarkForm.elements.username.value = button.dataset.memberMark;
+  memberMarkForm.elements.note.value = saved?.note ?? '';
+  for (const input of memberMarkColors) input.checked = saved?.colors.includes(input.value) ?? false;
+  memberMarkDialog.showModal();
+}
+$('member-mark-close').onclick = () => memberMarkDialog.close();
+memberMarkForm.onsubmit = event => {
+  event.preventDefault();
+  const colors = new FormData(memberMarkForm).getAll('colors');
+  const note = memberMarkForm.elements.note.value.trim();
+  if (colors.length || note) memberMarks.set(memberMarkUid,{colors,note});
+  else memberMarks.delete(memberMarkUid);
+  memberMarkDialog.close();
+  renderReport('tip');
+  $('tip-table').querySelector('[data-member-mark][data-uid="' + memberMarkUid + '"]')?.focus({preventScroll:true});
+};
+const tipLimitsDialog = $('tip-limits-dialog');
+const tipLimitRules = $('tip-limit-rules').cloneNode(true);
+tipLimitRules.removeAttribute('id');
+$('tip-limit-notes').append(tipLimitRules);
+const tipLimitsForm = $('tip-limits-form');
+const tipLimitFile = $('tip-limit-file');
+const tipLimitImportStatus = $('tip-limit-import-status');
+const tipLimitFields = tipLimitsForm.elements;
+const tipLimitSave = tipLimitsForm.querySelector('[type=submit]');
+let tipLimitSettings = {
+  multiplier:'',
+  blacklist:'',
+  message:tipLimitFields.message.defaultValue
+};
+function tipBlacklistEntries(text) {
+  return text.split(/[,\r\n]+/).map(value => value.trim()).filter(Boolean);
+}
+$('limits').onclick = () => {
+  tipLimitsForm.reset();
+  for (const [field,value] of Object.entries(tipLimitSettings)) tipLimitFields[field].value = value;
+  tipLimitSave.disabled = false;
+  tipLimitImportStatus.hidden = true;
+  $('tip-limit-saved').hidden = true;
+  tipLimitsDialog.showModal();
+};
+$('tip-limit-close').onclick = $('tip-limit-cancel').onclick = () => tipLimitsDialog.close();
+$('tip-limit-template').onclick = () => {
+  const url = URL.createObjectURL(new Blob(['\uFEFF用户名/UID\r\n'],{type:'text/csv;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = '大舞台黑名单导入模板.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+};
+tipLimitFile.onchange = async () => {
+  const file = tipLimitFile.files[0];
+  if (!file) {
+    tipLimitSave.disabled = false;
+    tipLimitImportStatus.hidden = true;
+    return;
+  }
+  tipLimitSave.disabled = true;
+  tipLimitImportStatus.hidden = false;
+  tipLimitImportStatus.textContent = '正在导入…';
+  try {
+    const text = await file.text();
+    if (!tipLimitsDialog.open || tipLimitFile.files[0] !== file) return;
+    const entries = tipBlacklistEntries(text.replace(/^\uFEFF/,''));
+    if (entries[0] === '用户名/UID') entries.shift();
+    const existing = new Set(tipBlacklistEntries(tipLimitFields.blacklist.value));
+    const previousCount = existing.size;
+    for (const entry of entries) existing.add(entry);
+    tipLimitFields.blacklist.value = [...existing].join(',');
+    tipLimitImportStatus.textContent = '新增 ' + (existing.size - previousCount) + ' 项黑名单。';
+  } catch {
+    if (tipLimitsDialog.open && tipLimitFile.files[0] === file) tipLimitImportStatus.textContent = '读取失败，请重新选择文件。';
+  } finally {
+    if (tipLimitFile.files[0] === file) tipLimitSave.disabled = false;
+  }
+};
+tipLimitsForm.onsubmit = event => {
+  event.preventDefault();
+  const message = tipLimitFields.message.value.trim();
+  if (!message) {
+    tipLimitFields.message.value = '';
+    tipLimitFields.message.reportValidity();
+    return;
+  }
+  tipLimitSettings = {
+    multiplier:tipLimitFields.multiplier.value,
+    blacklist:[...new Set(tipBlacklistEntries(tipLimitFields.blacklist.value))].join(','),
+    message
+  };
+  tipLimitsDialog.close();
+  $('tip-limit-saved').hidden = false;
+};
 $('columns').onclick = () => {
   const hidden = reports.tip.hidden;
   $('column-choices').innerHTML = columns.tip.map(([title],index) =>
@@ -926,8 +1179,11 @@ function exportWorkbook(key) {
   const name = key === 'tip' ? '打赏支出金额统计' : '大舞台访问统计';
   const source = sortedRows(key).map(row => fields.map(field => {
     if (key === 'visit') return row[field];
-    if (field === 'recipientUid') return row.recipientUid + ' / ' + row.recipient;
-    if (field === 'senderUid') return row.senderUid + ' / ' + row.sender;
+    if (field === 'recipientUid' || field === 'senderUid') {
+      const member = field === 'recipientUid' ? row.recipient : row.sender;
+      const status = tipMemberStatus(row,field);
+      return row[field] + ' / ' + member + (status ? '[' + status + ']' : '');
+    }
     if (field === 'time') return 'android / ' + row.time;
     return row[field] ?? '---';
   }));
