@@ -104,11 +104,11 @@
       <h1><span>合营代理团队游戏提成</span></h1>
       <nav class="platforms" id="platforms" aria-label="游戏平台"></nav>
       <div class="tabs" role="tablist" aria-label="团队提成">
-        <button type="button" role="tab" id="tab-list" aria-controls="commission-panel" data-tab="list" aria-selected="true">团队提成列表</button>
-        <button type="button" role="tab" id="tab-record" aria-controls="commission-panel" data-tab="record" aria-selected="false" tabindex="-1">团队提成记录</button>
+        <button type="button" role="tab" id="tab-list" aria-controls="commission-panel" data-tab="list" aria-selected="false" tabindex="-1">团队提成列表</button>
+        <button type="button" role="tab" id="tab-record" aria-controls="commission-panel" data-tab="record" aria-selected="true">团队提成记录</button>
       </div>
-      <section id="commission-panel" role="tabpanel" aria-labelledby="tab-list">
-        <div id="batch" class="panel">
+      <section id="commission-panel" role="tabpanel" aria-labelledby="tab-record">
+        <div id="batch" class="panel" hidden>
           <div class="actions" title="原有操作区示意">
             <input type="date" value="2026-12-03" aria-label="生成记录日期" disabled>
             <button disabled class="btn dark">生成记录</button><span class="arrow">≫</span>
@@ -130,7 +130,7 @@
         <h2 id="requirements-title">需求说明</h2>
         <ul>
           <li><strong>适用范围</strong>　导出功能仅适用于合营代理团队游戏提成下各游戏平台的「团队提成记录」，覆盖各平台下可查询的所有游戏类型、游戏名称和倍场。</li>
-          <li><strong>导出入口</strong>　「团队提成记录」页签在「查询」旁显示「导出」按钮。</li>
+          <li><strong>导出入口</strong>　原型默认打开「团队提成记录」页签，「查询」旁以红框标出「导出」按钮。</li>
           <li><strong>导出范围</strong>　下载当前游戏平台及已提交筛选条件匹配的全部提成记录，包含其他分页。查询结果为空时提示「暂无可导出的数据」。</li>
           <li><strong>导出字段</strong>　生成 CSV，字段名称、顺序及显示值与「团队提成记录」表格一致。操作列和统计汇总不写入文件。</li>
         </ul>
@@ -196,7 +196,7 @@
   };
   const moneyDigits = { amount: 2, valid: 4, win: 2, rate: 2, commission: 2 };
   const selected = new Set();
-  let tab = 'list';
+  let tab;
   let platform = '秒秒28';
   let noticeTimer;
 
@@ -440,7 +440,7 @@
   }
 
   renderPlatforms();
-  selectTab(tabs[0]);
+  selectTab($('tab-record'));
 </script>
 </body>
 </html>
