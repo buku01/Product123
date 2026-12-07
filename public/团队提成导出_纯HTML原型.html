@@ -129,10 +129,10 @@
       <section class="requirements" aria-labelledby="requirements-title">
         <h2 id="requirements-title">需求说明</h2>
         <ul>
-          <li><strong>适用范围</strong>　合营代理团队游戏提成下的所有游戏平台均须支持导出。页面现有的每个游戏平台，以及各平台下可查询的所有游戏类型、游戏名称和倍场，均适用同一导出规则。</li>
-          <li><strong>导出入口</strong>　每个游戏平台的「团队提成列表」和「团队提成记录」均在「搜索」或「查询」旁显示「导出」按钮。</li>
-          <li><strong>导出范围</strong>　下载当前页签、当前游戏平台及已提交筛选条件匹配的全部结果，包含其他分页。列表勾选仅用于批量处理。查询结果为空时提示「暂无可导出的数据」。</li>
-          <li><strong>导出字段</strong>　生成 CSV，字段名称、顺序及显示值与当前页签的列表一致。勾选列、操作列和统计汇总不写入文件。</li>
+          <li><strong>适用范围</strong>　导出功能仅适用于合营代理团队游戏提成下各游戏平台的「团队提成记录」，覆盖各平台下可查询的所有游戏类型、游戏名称和倍场。</li>
+          <li><strong>导出入口</strong>　「团队提成记录」页签在「查询」旁显示「导出」按钮。</li>
+          <li><strong>导出范围</strong>　下载当前游戏平台及已提交筛选条件匹配的全部提成记录，包含其他分页。查询结果为空时提示「暂无可导出的数据」。</li>
+          <li><strong>导出字段</strong>　生成 CSV，字段名称、顺序及显示值与「团队提成记录」表格一致。操作列和统计汇总不写入文件。</li>
         </ul>
       </section>
     </div>
@@ -143,7 +143,6 @@
 <script>
   const $ = id => document.getElementById(id);
   const platforms = ['加拿大28','分分28','比特28','俄勒冈28','秒秒28','电子','真人','体育','电竞','棋牌','捕鱼','彩票','六合彩-香港','六合彩-澳门','六合彩-极速','加拿大牛牛','分分彩','比特分分彩','红包'];
-  const pageNames = { list: '团队提成列表', record: '团队提成记录' };
 
   // 两个页签分别定义字段。表头、行数据和 CSV 共同使用这组定义。
   const columns = {
@@ -185,7 +184,7 @@
       row(141,48001306,'2026-11-15',1300,3.20,{ status:'已发放', platform:'加拿大28' })
     ]
   };
-  // 为其余平台补充演示数据，使每个平台的两个导出入口都能实际下载。
+  // 为其余平台补充演示数据，便于逐个平台查看列表和导出记录。
   platforms.forEach((name, index) => {
     if (['加拿大28', '秒秒28'].includes(name)) return;
     data.list.push(row(200 + index, 48001306, '2026-11-17', 1800, 3.20, { platform:name }));
@@ -273,9 +272,12 @@
       select('status', '状态', '全部', ['已发放','已取消']);
     }
     const buttons = field('div', { class:'search-actions' });
-    const exportButton = field('button', { type:'button', class:'btn export', id:'export', title:'导出当前查询的全部结果（CSV）' }, '↓ 导出');
-    exportButton.onclick = exportCsv;
-    buttons.append(field('button', { class:'btn dark', type:'submit' }, tab === 'list' ? '搜索' : '查询'), exportButton);
+    buttons.append(field('button', { class:'btn dark', type:'submit' }, tab === 'list' ? '搜索' : '查询'));
+    if (tab === 'record') {
+      const exportButton = field('button', { type:'button', class:'btn export', id:'export', title:'导出当前查询的全部结果（CSV）' }, '↓ 导出');
+      exportButton.onclick = exportCsv;
+      buttons.append(exportButton);
+    }
     $('filters').replaceChildren(...containers, buttons);
   }
 
@@ -400,11 +402,11 @@
       showNotice('暂无可导出的数据');
       return;
     }
-    const fields = columns[tab];
+    const fields = columns.record;
     const sheet = [fields.map(([, label]) => label), ...items.map(item => fields.map(([key]) => format(item, key)))];
     const csv = '\uFEFF' + sheet.map(line => line.map(value => '"' + value.replaceAll('"', '""') + '"').join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
-    const download = field('a', { href:url, download:pageNames[tab] + '_' + platform + '.csv' });
+    const download = field('a', { href:url, download:'团队提成记录_' + platform + '.csv' });
     document.body.append(download);
     download.click();
     download.remove();
