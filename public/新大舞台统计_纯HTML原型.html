@@ -189,6 +189,7 @@ footer.member-mark-actions{margin:0;padding:10px 18px 10px 136px;border-top:1px 
 .frontend-requirements{width:calc(100% - 40px);max-width:1480px;margin:16px auto 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .frontend-requirements h3{margin:0 0 6px;font-size:13px}
 .frontend-requirements p{margin:4px 0}
+.frontend-requirement-title{color:#b01827;font-weight:700}
 .frontend-requirements a{color:#246dba;overflow-wrap:anywhere}
 .frontend-requirements-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .frontend-requirements-grid h4{margin:0 0 4px;font-size:13px}
@@ -327,7 +328,7 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
             </table>
             <h4>大舞台限制/配置</h4>
             <ul id="tip-limit-rules">
-              <li><strong>打赏稽核倍数</strong>：仅适用于本平台用户大舞台收到打赏礼物金额。其他业务沿用原有稽核规则。留空时使用默认稽核，填写后按配置倍数执行。</li>
+              <li><strong>打赏稽核倍数</strong>：仅适用于本平台用户大舞台收到打赏礼物金额。其他业务沿用原有稽核规则。留空时按 1 倍稽核，填写后按配置倍数执行。</li>
               <li><strong>打赏限制</strong>：黑名单支持填写或导入用户名、UID，多个值以英文逗号分隔。加入后，该账户无法打赏他人。</li>
               <li><strong>限制提示</strong>：受限账户尝试打赏时显示可配置的提示语，默认文案为「您当前账户已限制，无法打赏！」。</li>
               <li><strong>账户规则</strong>：系统自动识别官方和陪玩账户。账户默认开启打赏，发起打赏时须具备可用余额。</li>
@@ -476,7 +477,7 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
   <header><h2 id="frontend-preview-heading">前端页面原型</h2></header>
   <section class="frontend-requirements" aria-labelledby="frontend-requirements-heading">
     <h3 id="frontend-requirements-heading">需求说明</h3>
-    <p><strong>第一条 对接集团小程序大舞台功能【Feed流与平台对接】</strong></p>
+    <p><strong class="frontend-requirement-title">对接集团大舞台功能【Feed流与平台对接】</strong></p>
     <p>前台上线地址 <a href="https://103.118.247.225:62411/" target="_blank" rel="noopener noreferrer">https://103.118.247.225:62411/</a></p>
     <p>打开前台后，可自行注册账号体验。页面布局与交互流程可参考线上页面。</p>
     <p>打赏完成后，进入「资金记录 → 账户明细」，在「类型选择」中选择「动态打赏」并确认，即可查看对应的资金变动。</p>
@@ -629,7 +630,7 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
           <label for="tip-limit-multiplier">打赏稽核倍数</label>
           <div>
             <input class="limits-multiplier" id="tip-limit-multiplier" name="multiplier" type="number" min="0" step="any" inputmode="decimal" aria-describedby="tip-limit-multiplier-help">倍
-            <p class="limits-help" id="tip-limit-multiplier-help">留空时使用默认稽核，填写后按配置倍数执行。</p>
+            <p class="limits-help" id="tip-limit-multiplier-help">留空时按 1 倍稽核，填写后按配置倍数执行。</p>
           </div>
         </div>
         <div class="limits-row">
