@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代理管理 · 有效会员筛选原型</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  :root {
+    font: 13px/18px Arial, "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #444; background: #fcfcfc;
+    --line: #d9d9d9;
+    --link: #5d5c9c;
+  }
+  body { margin: 0; }
+  .prototype-pages { display: grid; gap: 12px; min-width: 1561px; background: #dfe3e8; }
+  .prototype-page {
+    display: flex; flex-direction: column; min-height: 871px; background: #fcfcfc;
+  }
+  .prototype-page[data-page="partner"] { min-height: 831px; border-top: 3px solid #2c2d49; }
+  .next-page {
+    position: fixed; z-index: 1; right: 20px; bottom: 16px;
+    display: flex; align-items: center; gap: 10px; padding: 9px 13px;
+    border: 1px solid #aa1720; border-radius: 4px; background: #c81924;
+    color: #fff; font-size: 15px; font-weight: 900; line-height: 20px;
+    text-decoration: none; box-shadow: 0 2px 6px #0003;
+  }
+  .next-page:hover { background: #ab131d; }
+  .next-page:focus-visible { outline: 2px solid #5d76ac; outline-offset: 2px; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #5d76ac; outline-offset: 1px; }
+  .top {
+    height: 43px; flex-shrink: 0; border-top: 1px solid #444862; display: flex; align-items: center;
+    gap: 4px; padding: 0 24px 0 16px; color: white; background: linear-gradient(100deg,#242c43,#37364f);
+    white-space: nowrap; overflow: hidden;
+  }
+  .brand { font-size: 16px; margin-right: 14px; }
+  .launcher { height: 24px; width: 30px; color: white; border: 0; border-radius: 1px; font-weight: bold; }
+  .home { background: #ed6405; } .apps { background: #84b63d; } .edit { background: #a170af; }
+  .top-status { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 12px; font-weight: bold; }
+  .top-status strong { color: #f22; font-size: 9px; }
+  .top-status .zoom { border-left: 1px solid #a3a5b2; padding: 11px 7px; margin-right: -14px; }
+  .shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 171px minmax(0, 1fr); }
+  aside { position: relative; min-height: 0; border-right: 1px solid #c8c8c8; background: #fafafa; }
+  .menu-search { position: relative; height: 39px; flex-shrink: 0; padding: 6px 7px; background: #f1f1f1; border-bottom: 1px solid #ddd; }
+  .menu-search input { width: 100%; height: 27px; padding: 4px 5px 4px 25px; border: 1px solid #c7c7c7; border-radius: 2px; background: #fff; }
+  .menu-search::before { content: ""; position: absolute; left: 15px; top: 12px; width: 7px; height: 7px; border: 2px solid #999; border-radius: 50%; }
+  .menu-search::after { content: ""; position: absolute; left: 23px; top: 21px; width: 5px; height: 2px; background: #999; transform: rotate(45deg); }
+  .menu-list { position: absolute; inset: 39px 0 0; overflow-y: auto; scrollbar-color: #c4c4c4 #f6f6f6; }
+  .menu-list::-webkit-scrollbar { width: 14px; background: #f6f6f6; }
+  .menu-list::-webkit-scrollbar-thumb { background: #c4c4c4; border: 3px solid #f6f6f6; border-radius: 10px; }
+  .prototype-page[data-page="direct"] .menu-list { padding-top: 7px; }
+  .menu-item { width: 100%; display: flex; align-items: center; gap: 5px; text-align: left; min-height: 33.5px; border: 0; border-bottom: 1px solid #dfdfdf; padding: 7px 11px 7px 23px; background: #fcfcfc; }
+  .menu-item.group { min-height: 36px; padding-left: 10px; gap: 8px; background: #f2f2f2; font-size: 12px; }
+  .menu-item.open { color: var(--link); }
+  .menu-icon { width: 18px; flex-shrink: 0; text-align: center; color: #555; font-size: 16px; }
+  .menu-item.open .menu-icon { color: #7673a5; }
+  .menu-arrow { margin-left: auto; font-size: 18px; color: #666; }
+  .open .menu-arrow { color: #1665b1; }
+  .chevron { font-size: 11px; color: #666; }
+  .desktop { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .tabs { display: flex; flex-shrink: 0; height: 35px; border-bottom: 1px solid #e0e0e0; }
+  .tab { width: 106px; border: 0; border-right: 1px solid white; background: #ebeff0; font-weight: bold; color: #686697; position: relative; }
+  .tab[aria-current="page"] { background: #d9e3e4; }
+  .tab i { position: absolute; right: 5px; font-style: normal; color: white; }
+  .refresh { margin-left: auto; padding: 0 19px; border: 0; background: transparent; color: #10c9ab; font-size: 27px; font-weight: bold; }
+  .workspace { min-height: 0; flex: 1; }
+  .view { min-width: 1390px; padding: 18px 19px 32px 18px; }
+  .subtabs { display: flex; align-items: stretch; height: 34px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  .subtabs span { height: 34px; padding: 7px 10px; border: 1px solid var(--line); border-bottom-color: #fcfcfc; border-radius: 4px 4px 0 0; }
+  .subtabs button { padding: 0 13px; border: 0; background: transparent; color: var(--link); }
+  .filters, .notes { border: 1px solid #dfdfdf; border-radius: 4px; background: #f2f2f2; box-shadow: inset 0 1px 1px #00000008; margin-bottom: 18px; }
+  .filters { padding: 18px 17px 17px; }
+  .filter-row { display: flex; align-items: center; gap: 4px; white-space: nowrap; height: 27px; }
+  .filter-row + .filter-row { margin-top: 19px; }
+  #direct .filters { padding-bottom: 18px; }
+  .field { display: inline-flex; align-items: center; }
+  .spaced { margin-left: 6px; }
+  .dates { gap: 4px; }
+  .filters input, .filters select { height: 27px; border: 1px solid #c6c6c6; border-radius: 4px; padding: 4px 5px; background: #fcfcfc; box-shadow: inset 0 1px 1px #0001; }
+  .filters input { width: 103px; }
+  .filters input::placeholder { color: #888; }
+  .filters select { padding-inline: 5px 1px; }
+  .sort select:first-of-type { width: 94px; margin-left: 4px; }
+  .sort select + select { width: 57px; margin-left: 3px; }
+  .kind select { width: 82px; margin-left: 6px; }
+  .status select { width: 57px; margin-left: 4px; }
+  .group-select select { width: 69px; margin-left: 4px; }
+  .text-filter input { width: 252px; height: 29px; border-color: #aaa; }
+  .threshold {
+    margin: 0 1px 0 6px; gap: 4px; border-radius: 2px;
+    outline: 2px solid #e21b22; outline-offset: 2px;
+  }
+  .threshold input { width: 64px; }
+  .action { height: 24px; padding: 0 9px; border: 1px solid #2d2b46; border-radius: 1px; color: #fff; background: #373650; box-shadow: inset 0 1px #ffffff24; font-size: 11px; font-weight: bold; }
+  .action + .action { margin-left: 6px; }
+  .action.add { margin-left: 14px; }
+  .notes { padding: 16px 39px 28px; }
+  #partner .notes { position: relative; padding-bottom: 27px; }
+  .notes p { margin: 0; }
+  .notes .alert, .red { color: #f00; }
+  .requirements {
+    position: absolute; top: 8px; left: 58%; width: 312px; padding: 10px 12px;
+    border: 2px solid #e21b22; border-radius: 3px; background: #fff;
+  }
+  .requirements h2 { margin: 0 0 5px; font-size: 14px; color: #b31820; }
+  .requirements ul { margin: 5px 0 0; padding-left: 17px; }
+  .requirements li + li { margin-top: 3px; }
+  .table-wrap { border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
+  th, td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  th:last-child, td:last-child { border-right: 0; }
+  th { height: 50px; padding: 5px 6px 7px; vertical-align: bottom; border-bottom-width: 2px; color: #505050; }
+  td { padding: 8px 5px 7px; vertical-align: top; font-size: 11px; line-height: 18px; overflow-wrap: anywhere; }
+  tbody tr:last-child td { border-bottom: 0; }
+  #partner td { height: 51.5px; }
+  #direct td { height: 106px; }
+  td.ops { padding-inline: 7px; color: var(--link); }
+  td.normal { color: #00f; }
+  .help { display: inline-grid; place-items: center; width: 12px; height: 12px; background: #4ebad0; color: #fff; border-radius: 50%; font: bold 9px Arial,sans-serif; }
+  td.empty { height: 60px !important; padding-top: 18px; color: #666; }
+</style>
+</head>
+<body>
+<main class="prototype-pages" aria-label="代理管理筛选原型"></main>
+<a class="next-page" href="#direct-page">下方还有「代理管理」需求<span aria-hidden="true">↓</span></a>
+<template id="page-shell">
+<section class="prototype-page">
+  <header class="top" hidden>
+    <span class="brand">1号台平台管理系统 v0.23</span>
+    <button class="launcher home" type="button" aria-label="首页">⌂</button>
+    <button class="launcher apps" type="button" aria-label="应用">▦</button>
+    <button class="launcher edit" type="button" aria-label="编辑">✎</button>
+    <div class="top-status"><span class="zoom">放大</span><span class="zoom">缩小</span><span class="zoom">提现催单：<strong>0</strong></span><span>优惠大厅待审核预警(0)</span><span>异常用户列表： <strong>0</strong></span><span>挂起计时 30:00</span><span>│</span><span>您好，bulu ⌄</span></div>
+  </header>
+  <div class="shell">
+    <aside aria-label="菜单">
+      <div class="menu-search"><input type="search" aria-label="搜索菜单" placeholder="搜索菜单"></div>
+      <div class="menu-list"></div>
+    </aside>
+    <div class="desktop">
+      <nav class="tabs" aria-label="打开的页面">
+        <button class="tab" type="button">首页</button>
+        <button class="tab" type="button" data-tab="partner">合营代理管理<i aria-hidden="true">×</i></button>
+        <button class="tab" type="button" data-tab="direct" hidden>代理管理<i aria-hidden="true">×</i></button>
+        <button class="refresh" type="button" aria-label="刷新" title="刷新">⟳</button>
+      </nav>
+      <div class="workspace"></div>
+    </div>
+  </div>
+</section>
+</template>
+<script>
+  const dates = '<label class="field dates spaced">时间: <input aria-label="开始日期" value="2026-12-01">00:00:00 - <input aria-label="结束日期" value="2026-12-08">23:59:59</label>';
+  const sort = '<label class="field sort">排序: <select aria-label="排序字段"><option>流水</option><option>有效会员</option></select><select aria-label="排序方式"><option>降序</option><option>升序</option></select></label>';
+  const quick = '<label class="field">快讯号:<input name="quick" autocomplete="off"></label>';
+  const threshold = '<label class="field threshold">有效会员≧ <input name="minimum" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" aria-label="有效会员数下限"></label>';
+  const requirements = `
+    <section class="requirements" aria-labelledby="requirements-title">
+      <h2 id="requirements-title">需求说明</h2>
+      <p>适用于合营代理管理和代理管理。</p>
+      <ul>
+        <li>新增「有效会员≧ X」，默认留空。留空时不限制有效会员人数。</li>
+        <li>输入非负整数 X，点击「搜索」后，仅显示「有效会员」人数大于或等于 X 的代理。</li>
+      </ul>
+    </section>`;
+  const search = '<button class="action" type="submit">搜索</button>';
+  const newMembers = '当月有效新增';
+  const help = '<span class="help" title="月充值1000以上或者流水5000以上为有效会员">?</span>';
+  const commonNotes = [
+    '【总输赢】总输赢 = 中奖 - 流水',
+    '【平台费】根据每个游戏类型的总输赢 * 平台费比例计算出',
+    '【资金费】亏盈 = 存款 * 资金费比例'
+  ];
+  const firstNote = '【当月有效新增】月充值 1000以上 或者 流水5000以上为有效会员';
+  const lastNote = '【数据说明】净输赢和总输赢：正数代表平台亏损,负数代表平台盈利';
+  const partnerActions = '平台费计算明细 | 会员明细 关闭代理 | 临时冻结 | 添加备注 | 下线移动';
+  const directActions = '会员明细 | 佣金明细<br>平台费计算明细<br>会员游戏明细 <span class="red">禁用</span>';
+
+  const partner = {
+    title: '合营代理管理',
+    tabs: ['封禁代理', '合营代理标识', '合营代理申请管理', '代理关系历史查询'],
+    menu: [
+      ['◀◀','返水中心'], ['▣','活动管理new'], ['▣','活动管理'], ['▣','邀请好友'],
+      ['▣','电销管理'], ['▣','合营代理管理','open'], '平台报表', '转账记录', '申请列表', '会员报表',
+      '合营代理管理', '合营代理报表', '合营配置', '合营代理福利', '合营代理提成报表', '合营代理活动',
+      '团队统计', '合营代理申请管理', '快讯专属客服管理', '代理关系历史查询', '合营代理团队游戏提成',
+      ['▣','三方游戏管理'], ['▣','会员管理'], ['▣','财务管理']
+    ],
+    notes: [
+      firstNote, '【存款金额】合营代理下级玩家存款总金额 + 下级转账总金额', ...commonNotes,
+      '【优惠】玩家获得的活动金额', '【代理红利】合营代理红利金额',
+      '【合营团队提成】合营代理团队下级产生的有效下注，按照对应游戏的团队提成比例计算所得金额',
+      '【净输赢】净输赢 = 总输赢 + 优惠 + 返水 + 平台费 + 代理红利 + 资金费 + 合营直属提成 + 合营团队提成',
+      '【有效活跃会员】当月会员累计存款≥1000元或有效投注额大于等于5000元', lastNote,
+      '【月充500有效人数】统计当月邀请的下级，累计充值大于等于500元'
+    ],
+    headings: ['代理id', '快讯<br>号', '加入时间', '下线总<br>数', '月充500有效<br>人数', '当月有效新<br>增 ' + help,
+      '有效会<br>员', '存<br>款', '提<br>款', '流<br>水', '中<br>奖', '总输<br>赢', '优<br>惠', '返<br>水',
+      '平台<br>费', '资金<br>费', '合营直属<br>提成', '合营团队<br>提成', '代理红<br>利', '本月净输<br>赢',
+      '上月结<br>余', '冲正后净<br>输赢', '已结算佣<br>金', '状<br>态', '备<br>注', '操作'],
+    widths: [63,47,101,55,92,86,56,39,40,39,40,48,40,39,49,49,76,77,58,66,59,76,67,37,38,260],
+    effectiveColumn: 6,
+    turnoverColumn: 9,
+    rows: [
+      ['37313089','2026-07-06','18:37:27'], ['37313093','2026-07-06','19:44:20'], ['37313092','2026-07-06','19:10:22'],
+      ['37313091','2026-07-06','18:59:11'], ['37313090','2026-07-06','18:42:55'], ['37313088','2026-07-04','20:00:50']
+    ].map(([id, date, time]) => [id, '---', date + '<br>' + time, 0, 0, 0, 0, ...Array(16).fill('0.00'), '正常', '', partnerActions])
+  };
+  const direct = {
+    title: '代理管理',
+    tabs: ['直营代理标识'],
+    menu: [
+      ['♟','游戏管理'], ['●','APP管理'], ['✉','站内消息'], ['▣','代理中心','open'], '英雄会', 'NG棋牌', '代理管理',
+      '» 转账记录', '» 代理配置', '» 平台报表', '» 充值提成', '» 代理管理', '» 代理报表', '» 会员报表', '» 推荐送分',
+      '» 团队统计', '» 下级转移', '» 禁用代理', '» 秒秒28直属提成', '» 快讯专属客服管理', '多多代理', '豹子代理', '如意代理'
+    ],
+    notes: [
+      firstNote, '【存款金额】代理下级玩家存款总金额 + 下级转账总金额', ...commonNotes,
+      '【优惠】玩家获得的活动金额+代理自身活动金额 用户列表没有+代理自身的活动金额', '【代理红利】传统代理红利金额',
+      '【净输赢】净输赢 = 总输赢 + 优惠 + 返水 + 平台费 + 代理红利 + 资金费 + 提成',
+      '【有效活跃会员】当月会员累计存款≥1000元或有效投注额≥5000元', lastNote
+    ],
+    headings: ['代理id', '快讯号', '加入时间', '下线总<br>数', newMembers + '<br>' + help,
+      '有效会<br>员', '存款', '提<br>款', '流水', '中奖', '总输赢', '优惠', '返<br>水', '平台<br>费', '资金<br>费',
+      '下注提<br>成', '充值提<br>成', '代理红<br>利', '本月净输<br>赢', '上月结<br>余', '冲正后净输<br>赢', '操作'],
+    widths: [224,135,110,62,98,62,63,41,63,63,64,48,40,52,52,62,63,65,77,63,88,101],
+    effectiveColumn: 5,
+    turnoverColumn: 8,
+    rows: [
+      ['geralt1 （37310179）<br>91.75.106.87(亚洲,阿联酋,迪拜,迪拜(DU))<br>杰洛特', 'BSPL2AEZ6HJF90DQ', '2026-04-28<br>14:25:37', 6, 0, 2, '20,000.00', '0.00', '16,000.00', '36,000.00', '20,000.00', '520.00', '0.00', '0.00', '200.00', '0.00', '0.00', '1,940.00', '22,660.00', '0.00', '22,660.00', directActions],
+      ['geralt3 （37312786）<br>86.98.72.119(亚洲,阿联酋,迪拜,迪拜 (Etisalat))<br>杰洛特', 'TVVH7U8CKIS3ZD1L', '2026-05-02<br>22:03:21', 0, 0, 1, '10,000.00', '0.00', '4,000.00', '9,000.00', '5,000.00', '0.00', '0.00', '0.00', '100.00', '0.00', '0.00', '388.00', '5,488.00', '0.00', '5,488.00', directActions],
+      ['e00001 （127623）<br>20.6.128.141(亚洲,中国,香港,<br>(Microsoft/Azure))<br>安静','---','2021-05-04<br>13:59:44', 8, 0, 0, '199.00', '0.00', '379.00', '380.00', '1.00', '104.00', '0.00', '0.00', '1.99', '0.00', '0.00', '0.00', '106.99', '0.00', '106.99', directActions.replace('禁用', '解禁')]
+    ]
+  };
+
+  const pages = {partner, direct};
+  const container = document.querySelector('.prototype-pages');
+  const shell = document.getElementById('page-shell');
+  const total = widths => widths.reduce((sum, width) => sum + width, 0);
+
+  function selectField(label, className, ...options) {
+    return `<label class="field spaced ${className}">${label}: <select>${options.map(option => `<option>${option}</option>`).join('')}</select></label>`;
+  }
+
+  function renderPages() {
+    for (const [id, page] of Object.entries(pages)) {
+      const isPartner = id === 'partner';
+      const frame = shell.content.firstElementChild.cloneNode(true);
+      frame.dataset.page = id;
+      frame.id = `${id}-page`;
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-label', page.title);
+      frame.querySelector('.top').hidden = isPartner;
+      frame.querySelector('[data-tab="direct"]').hidden = isPartner;
+      frame.querySelector(`[data-tab="${id}"]`).setAttribute('aria-current', 'page');
+      const workspace = frame.querySelector('.workspace');
+      const menu = frame.querySelector('.menu-list');
+      const menuSearch = frame.querySelector('.menu-search input');
+      const uid = `<label class="field">代理UID:<input name="uid" autocomplete="off" ${isPartner ? 'placeholder="uid"' : ''}></label>`;
+      const controls = isPartner
+        ? `${uid}${dates}<div class="spaced">${sort}</div><label class="field kind">类型: <select><option>正常代理</option><option>全部</option><option>封禁代理</option></select></label>${quick}${threshold}${search}<button class="action add" type="button">添加</button><button class="action" type="button">一键导出</button>`
+        : `${uid}${dates}${selectField('代理状态','status','全部','正常','禁用')}${selectField('用户状态','status','全部','正常','禁用')}${selectField('代理分组','group-select','全部')}${selectField('用户分组','group-select','全部')}</div><div class="filter-row">${sort}<label class="field spaced text-filter">过滤数据: <input></label><div class="spaced">${quick}</div>${threshold}${search}<button class="action" type="button">一键导出excel</button>`;
+      workspace.insertAdjacentHTML('beforeend', `
+        <div class="view" id="${id}">
+          <div class="subtabs"><span>${page.title}</span>${page.tabs.map(tab => `<button type="button">${tab}</button>`).join('')}</div>
+          <form class="filters"><div class="filter-row">${controls}</div></form>
+          <div class="notes">${page.notes.map((note, index) => `<p class="${!isPartner && index === 5 ? 'alert' : ''}">${note}</p>`).join('')}${isPartner ? requirements : ''}</div>
+          <div class="table-wrap"><table aria-label="${page.title}列表">
+            <colgroup>${page.widths.map(width => `<col style="width:${width / total(page.widths) * 100}%">`).join('')}</colgroup>
+            <thead><tr>${page.headings.map(heading => `<th scope="col">${heading}</th>`).join('')}</tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </div>`);
+      page.view = workspace.querySelector('.view');
+      page.form = page.view.querySelector('form');
+      drawRows(page, page.rows);
+      page.form.addEventListener('submit', event => {
+        event.preventDefault();
+        filterPage(page);
+      });
+      frame.querySelector('.refresh').addEventListener('click', () => {
+        page.form.reset();
+        drawRows(page, page.rows);
+      });
+      drawMenu(menu, page.menu, '');
+      menuSearch.addEventListener('input', () => drawMenu(menu, page.menu, menuSearch.value.trim()));
+      container.append(frame);
+    }
+  }
+
+  function drawRows(page, rows) {
+    const body = page.view.querySelector('tbody');
+    body.innerHTML = rows.length
+      ? rows.map(row => `<tr>${row.map((value, index) => {
+          const className = index === row.length - 1 ? 'ops' : value === '正常' ? 'normal' : '';
+          return `<td class="${className}">${value}</td>`;
+        }).join('')}</tr>`).join('')
+      : `<tr><td class="empty" colspan="${page.headings.length}">暂无符合条件的数据</td></tr>`;
+  }
+
+  function filterPage(page) {
+    const fields = page.form.elements;
+    const minimum = fields.minimum.value === '' ? null : fields.minimum.valueAsNumber;
+    const uid = fields.uid.value.trim();
+    const quick = fields.quick.value.trim().toUpperCase();
+    const sortField = page.form.querySelector('[aria-label="排序字段"]').value;
+    const ascending = page.form.querySelector('[aria-label="排序方式"]').value === '升序';
+    const sortColumn = sortField === '有效会员' ? page.effectiveColumn : page.turnoverColumn;
+    const sortValue = row => Number(String(row[sortColumn]).replaceAll(',', ''));
+    const rows = page.rows.filter(row =>
+      (minimum === null || row[page.effectiveColumn] >= minimum) &&
+      (!uid || row[0].split('<br>')[0].includes(uid)) &&
+      (!quick || row[1].toUpperCase().includes(quick))
+    );
+    rows.sort((a, b) => (sortValue(a) - sortValue(b)) * (ascending ? 1 : -1));
+    drawRows(page, rows);
+  }
+
+  function drawMenu(menu, items, query) {
+    menu.innerHTML = items.map(item => {
+      const group = Array.isArray(item);
+      const label = group ? item[1] : item.replace(/^» /, '');
+      if (query && !label.includes(query)) return '';
+      const decoration = group ? `<span class="menu-icon" aria-hidden="true">${item[0]}</span>` : `<span class="chevron" aria-hidden="true">${item.startsWith('»') ? '»' : '▸'}</span>`;
+      return `<button type="button" class="menu-item ${group ? 'group' : ''} ${group && item[2] === 'open' ? 'open' : ''}">${decoration}<span>${label}</span>${group ? '<span class="menu-arrow" aria-hidden="true">›</span>' : ''}</button>`;
+    }).join('');
+  }
+
+  renderPages();
+  if ('IntersectionObserver' in window) {
+    const nextPage = document.querySelector('.next-page');
+    const directPage = document.getElementById('direct-page');
+    const observer = new IntersectionObserver(([entry]) => {
+      nextPage.hidden = entry.isIntersecting;
+    }, {rootMargin: '0px 0px -64px 0px'});
+    observer.observe(directPage);
+  }
+</script>
+</body>
+</html>
