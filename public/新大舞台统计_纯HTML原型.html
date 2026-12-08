@@ -174,11 +174,9 @@ footer.member-mark-actions{margin:0;padding:10px 18px 10px 136px;border-top:1px 
 .limits-row{display:grid;grid-template-columns:98px minmax(0,1fr);gap:8px;align-items:start}
 .limits-row>label{padding-top:4px}
 .limits-fields input,.limits-fields textarea{font:inherit}
-.limits-fields input:not([type=file]),.limits-fields textarea{width:100%;padding:5px 7px;border:1px solid #ccd5dd;border-radius:2px;background:#fff}
+.limits-fields input,.limits-fields textarea{width:100%;padding:5px 7px;border:1px solid #ccd5dd;border-radius:2px;background:#fff}
 .limits-fields input.limits-multiplier{width:min(135px,85%);margin-inline-end:6px}
 .limits-fields textarea{display:block;min-height:64px;resize:vertical}
-.limits-fields input[type=file]{flex:1 1 160px;min-width:0}
-.limits-import{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .limits-help{margin:5px 0 0;color:#68717e}
 .limits-warning{color:#ad2433}
 .limits-actions{display:flex;justify-content:flex-end;gap:8px;margin:0;padding:10px 16px;border-top:1px solid var(--line)}
@@ -329,7 +327,7 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
             <h4>大舞台限制/配置</h4>
             <ul id="tip-limit-rules">
               <li><strong>打赏稽核倍数</strong>：仅适用于本平台用户大舞台收到打赏礼物金额。其他业务沿用原有稽核规则。留空时按 1 倍稽核，填写后按配置倍数执行。</li>
-              <li><strong>打赏限制</strong>：黑名单支持填写或导入用户名、UID，多个值以英文逗号分隔。加入后，该账户无法打赏他人。</li>
+              <li><strong>打赏限制</strong>：黑名单支持填写用户名或 UID，多个值以英文逗号分隔。加入后，该账户无法打赏他人。</li>
               <li><strong>限制提示</strong>：受限账户尝试打赏时显示可配置的提示语，默认文案为「您当前账户已限制，无法打赏！」。</li>
               <li><strong>账户规则</strong>：系统自动识别官方和陪玩账户。账户默认开启打赏，发起打赏时须具备可用余额。</li>
             </ul>
@@ -636,13 +634,8 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
         <div class="limits-row">
           <label for="tip-limit-blacklist">大舞台黑名单</label>
           <div>
-            <div class="limits-import">
-              <input id="tip-limit-file" type="file" accept=".csv,.txt,text/csv,text/plain" aria-label="导入大舞台黑名单">
-              <button class="btn primary" id="tip-limit-template" type="button">下载模板</button>
-            </div>
             <textarea id="tip-limit-blacklist" name="blacklist" aria-describedby="tip-limit-blacklist-help"></textarea>
-            <p class="limits-help" id="tip-limit-blacklist-help">多个用户名或 UID 请用英文逗号分隔。支持 CSV 或 TXT 导入。<strong class="limits-warning">加入后限制打赏。</strong></p>
-            <p class="limits-help" id="tip-limit-import-status" role="status" hidden></p>
+            <p class="limits-help" id="tip-limit-blacklist-help">多个用户名或 UID 请用英文逗号分隔。<strong class="limits-warning">加入后限制打赏。</strong></p>
           </div>
         </div>
         <div class="limits-row">
@@ -1082,10 +1075,7 @@ const tipLimitRules = $('tip-limit-rules').cloneNode(true);
 tipLimitRules.removeAttribute('id');
 $('tip-limit-notes').append(tipLimitRules);
 const tipLimitsForm = $('tip-limits-form');
-const tipLimitFile = $('tip-limit-file');
-const tipLimitImportStatus = $('tip-limit-import-status');
 const tipLimitFields = tipLimitsForm.elements;
-const tipLimitSave = tipLimitsForm.querySelector('[type=submit]');
 let tipLimitSettings = {
   multiplier:'',
   blacklist:'',
@@ -1097,46 +1087,10 @@ function tipBlacklistEntries(text) {
 $('limits').onclick = () => {
   tipLimitsForm.reset();
   for (const [field,value] of Object.entries(tipLimitSettings)) tipLimitFields[field].value = value;
-  tipLimitSave.disabled = false;
-  tipLimitImportStatus.hidden = true;
   $('tip-limit-saved').hidden = true;
   tipLimitsDialog.showModal();
 };
 $('tip-limit-close').onclick = $('tip-limit-cancel').onclick = () => tipLimitsDialog.close();
-$('tip-limit-template').onclick = () => {
-  const url = URL.createObjectURL(new Blob(['\uFEFF用户名/UID\r\n'],{type:'text/csv;charset=utf-8'}));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = '大舞台黑名单导入模板.csv';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url),1000);
-};
-tipLimitFile.onchange = async () => {
-  const file = tipLimitFile.files[0];
-  if (!file) {
-    tipLimitSave.disabled = false;
-    tipLimitImportStatus.hidden = true;
-    return;
-  }
-  tipLimitSave.disabled = true;
-  tipLimitImportStatus.hidden = false;
-  tipLimitImportStatus.textContent = '正在导入…';
-  try {
-    const text = await file.text();
-    if (!tipLimitsDialog.open || tipLimitFile.files[0] !== file) return;
-    const entries = tipBlacklistEntries(text.replace(/^\uFEFF/,''));
-    if (entries[0] === '用户名/UID') entries.shift();
-    const existing = new Set(tipBlacklistEntries(tipLimitFields.blacklist.value));
-    const previousCount = existing.size;
-    for (const entry of entries) existing.add(entry);
-    tipLimitFields.blacklist.value = [...existing].join(',');
-    tipLimitImportStatus.textContent = '新增 ' + (existing.size - previousCount) + ' 项黑名单。';
-  } catch {
-    if (tipLimitsDialog.open && tipLimitFile.files[0] === file) tipLimitImportStatus.textContent = '读取失败，请重新选择文件。';
-  } finally {
-    if (tipLimitFile.files[0] === file) tipLimitSave.disabled = false;
-  }
-};
 tipLimitsForm.onsubmit = event => {
   event.preventDefault();
   const message = tipLimitFields.message.value.trim();
