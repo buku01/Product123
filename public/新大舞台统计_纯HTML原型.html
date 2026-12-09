@@ -349,13 +349,13 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
         <details class="backend-requirements" id="visit-requirements" open>
           <summary id="visit-fields-heading">后台需求说明 · 大舞台访问统计</summary>
           <div class="backend-requirements-body">
-            <p>列表按统计日展示。访问事件范围、去重标识及统计日时区待确认。</p>
+            <p>列表按统计日展示。访问口径包含「点击『我的』头像 → 个人资料 → 个人主页『去设置』」进入大舞台的访问。其他访问事件范围、去重标识及统计日时区待确认。</p>
             <table class="backend-field-table" aria-labelledby="visit-fields-heading">
               <thead><tr><th scope="col">列表字段</th><th scope="col">展示说明</th></tr></thead>
               <tbody>
                 <tr><th scope="row">统计时间</th><td>展示该行对应的统计日期。</td></tr>
-                <tr><th scope="row">访问人数（去重）</th><td><strong class="metric-source-tag local-tracking-tag">本平台自行埋点</strong>当日访问大舞台的去重人数。</td></tr>
-                <tr><th scope="row">访问次数</th><td><strong class="metric-source-tag local-tracking-tag">本平台自行埋点</strong>当日访问大舞台的总次数，包含重复访问。</td></tr>
+                <tr><th scope="row">访问人数（去重）</th><td><strong class="metric-source-tag local-tracking-tag">本平台自行埋点</strong>当日访问大舞台的去重人数。个人主页入口与其他入口合并去重，同一用户当日只计 1 人。</td></tr>
+                <tr><th scope="row">访问次数</th><td><strong class="metric-source-tag local-tracking-tag">本平台自行埋点</strong>当日访问大舞台的总次数，包含从个人主页入口进入的访问及重复访问。</td></tr>
                 <tr><th scope="row">打赏人数</th><td><strong class="metric-source-tag stage-api-tag">对接后由大舞台总后台接口提供</strong>当日发起打赏的去重人数。</td></tr>
                 <tr><th scope="row">打赏次数</th><td><strong class="metric-source-tag stage-api-tag">对接后由大舞台总后台接口提供</strong>当日计入统计的打赏笔数。</td></tr>
                 <tr><th scope="row">打赏金额</th><td><strong class="metric-source-tag stage-api-tag">对接后由大舞台总后台接口提供</strong>当日计入统计的打赏金额合计，人民币元，保留两位小数。</td></tr>
