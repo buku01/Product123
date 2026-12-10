@@ -44,6 +44,9 @@ button.item:hover,.item[aria-current=page]{background:#eaf4ff;color:#246dca}
 .work-tabs [aria-current=page]{color:#2479c7;background:#edf6ff}
 .report-tabs{height:36px;margin:0 8px}
 .report-tabs button[aria-selected=true]{color:#327de2;border-bottom:2px solid var(--blue);font-weight:600}
+.new-feature-outline{position:relative}
+.new-feature-outline::after{content:"";position:absolute;inset:1px;border:2px solid #e62b2b;pointer-events:none}
+.item.new-feature-outline::after{inset-inline:6px}
 .home{padding:18px}
 .report{padding:12px 8px 0}
 .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(284px,1.45fr);gap:8px 16px;align-items:center;padding:10px 12px;border:1px solid var(--line);background:#f9fafb}
@@ -296,8 +299,8 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
     <section class="home" id="home-panel" hidden><button class="btn" id="open-report" type="button">打开新大舞台统计</button></section>
     <div id="stage">
       <div class="report-tabs" role="tablist" aria-label="新大舞台统计">
-        <button role="tab" id="tip-tab" aria-controls="tip-panel" aria-selected="true">打赏/支出金额统计</button>
-        <button role="tab" id="visit-tab" aria-controls="visit-panel" aria-selected="false" tabindex="-1">大舞台访问统计</button>
+        <button class="new-feature-outline" role="tab" id="tip-tab" aria-controls="tip-panel" aria-selected="true" title="新增功能">打赏/支出金额统计</button>
+        <button class="new-feature-outline" role="tab" id="visit-tab" aria-controls="visit-panel" aria-selected="false" tabindex="-1" title="新增功能">大舞台访问统计</button>
       </div>
       <section class="report" role="tabpanel" aria-labelledby="tip-tab" id="tip-panel">
         <form class="filters" id="tip-filters">
@@ -329,10 +332,10 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
               <thead><tr><th scope="col">列表字段</th><th scope="col">展示说明</th></tr></thead>
               <tbody>
                 <tr><th scope="row">Feed流 / 打赏人UID / 被打赏人UID</th><td>展示该笔记录关联的 Feed 流标识及人员角色。收入行标为「被打赏人」，支出行标为「打赏人」。</td></tr>
-                <tr><th scope="row">UID/标识会员/自身代理标识/上级代理标识</th><td>展示被打赏方会员 UID、用户名及其后的会员标识，以及自身代理标识和上级代理标识。点击 [未] 或 [已] 可打开「设置标识」。</td></tr>
+                <tr><th scope="row">被打赏人<br>UID/昵称/标识会员/直营代理标识/合营代理表示/上级代理标识/层级</th><td>展示被打赏人的 UID、昵称、会员标识、直营代理标识、合营代理标识、上级代理标识和层级。点击 [未] 或 [已] 可打开「设置标识」。</td></tr>
                 <tr><th scope="row">被打赏人IP</th><td>展示记录中关联的被打赏方 IP，缺失时显示「---」。</td></tr>
                 <tr><th scope="row">动态内容</th><td>展示被打赏动态在现有列表中的内容标识，用于定位对应作品。</td></tr>
-                <tr><th scope="row">打赏人 / UID/标识会员 / 传统/合营/上级标识</th><td>展示打赏方会员 UID、用户名及其后的会员标识，以及传统、合营和上级代理相关标识。点击 [未] 或 [已] 可打开「设置标识」。</td></tr>
+                <tr><th scope="row">打赏人<br>UID/昵称/标识会员/直营代理标识/合营代理表示/上级代理标识/层级</th><td>展示打赏人的 UID、昵称、会员标识、直营代理标识、合营代理标识、上级代理标识和层级。点击 [未] 或 [已] 可打开「设置标识」。</td></tr>
                 <tr><th scope="row">打赏人IP</th><td>展示打赏方发起该笔交易时记录的 IP。</td></tr>
                 <tr><th scope="row">交易类型</th><td>按资金方向显示「收入」或「支出」。</td></tr>
                 <tr><th scope="row">订单号</th><td>展示关联的打赏交易订单号，以便查询和核对流水。</td></tr>
@@ -345,7 +348,7 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
             </table>
             <h4>大舞台限制/配置</h4>
             <ul id="tip-limit-rules">
-              <li><strong>打赏稽核倍数</strong>：仅适用于本平台用户大舞台收到打赏礼物金额。其他业务沿用原有稽核规则。留空时按 1 倍稽核，填写后按配置倍数执行。</li>
+              <li><strong>收到打赏稽核倍数</strong>：仅适用于本平台用户大舞台收到打赏礼物金额。其他业务沿用原有稽核规则。留空时按 1 倍稽核，填写后按配置倍数执行。</li>
               <li><strong>打赏限制</strong>：黑名单支持填写用户名或 UID，多个值以英文逗号分隔。加入后，该账户无法打赏他人。</li>
               <li><strong>限制提示</strong>：受限账户尝试打赏时显示可配置的提示语，默认文案为「您当前账户已限制，无法打赏！」。</li>
             </ul>
@@ -506,16 +509,16 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
   <header><h2 id="frontend-preview-heading">前端页面原型</h2></header>
   <section class="frontend-requirements" aria-labelledby="frontend-requirements-heading">
     <h3 id="frontend-requirements-heading">需求说明</h3>
-    <p><strong class="frontend-requirement-title">对接集团大舞台功能【Feed流与平台对接】</strong></p>
+    <p><strong class="frontend-requirement-title">对接大舞台功能【Feed流与平台对接】</strong></p>
     <p>前台上线地址 <a href="https://103.118.247.225:62411/" target="_blank" rel="noopener noreferrer">https://103.118.247.225:62411/</a>　<span class="frontend-experience-account">账号：klkl002 /klkl0022</span></p>
     <p>打开前台后，可按设备下载 iOS 或安卓安装包，安装后注册账号体验。页面布局与交互流程可参考线上页面。</p>
     <section id="group-stage-admin-access" aria-labelledby="group-stage-admin-heading">
-      <p><strong id="group-stage-admin-heading">集团大舞台后台</strong> <a href="https://cms-test.feed-flow.work/#/login" target="_blank" rel="noopener noreferrer">https://cms-test.feed-flow.work/#/login</a></p>
+      <p><strong id="group-stage-admin-heading">大舞台后台</strong> <a href="https://cms-test.feed-flow.work/#/login" target="_blank" rel="noopener noreferrer">https://cms-test.feed-flow.work/#/login</a></p>
       <p>账号：maiji_3@feedflow.local</p>
       <p>密码：maiji_3@123456</p>
       <p>输入上述账号和密码后，使用谷歌验证器扫描登录页面的二维码，获取并输入 6 位一次性密码。</p>
     </section>
-    <p><strong>发现入口跳转</strong>：点击「大舞台」进入集团小程序并打开「大舞台」页签。点击「官方动态」进入集团小程序并打开「官方动态」页签。小程序内的官方动态消息由集团大舞台后台发布。</p>
+    <p><strong>发现入口跳转</strong>：点击「大舞台」进入集团小程序并打开「大舞台」页签。点击「官方动态」进入集团小程序并打开「官方动态」页签。小程序内的官方动态消息由大舞台后台发布。</p>
     <div class="actions frontend-route-actions" aria-label="跳转效果预览">
       <button class="btn" type="button" data-frontend-destination="frontend-route-stage" aria-haspopup="dialog">预览大舞台</button>
       <button class="btn" type="button" data-frontend-destination="frontend-route-official" aria-haspopup="dialog">预览官方动态</button>
@@ -687,7 +690,7 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
     <form id="tip-limits-form">
       <div class="limits-fields">
         <div class="limits-row">
-          <label for="tip-limit-multiplier">打赏稽核倍数</label>
+          <label for="tip-limit-multiplier">收到打赏稽核倍数</label>
           <div>
             <input class="limits-multiplier" id="tip-limit-multiplier" name="multiplier" type="number" min="0" step="any" inputmode="decimal" aria-describedby="tip-limit-multiplier-help">倍
             <p class="limits-help" id="tip-limit-multiplier-help">留空时按 1 倍稽核，填写后按配置倍数执行。</p>
@@ -697,7 +700,7 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
           <label for="tip-limit-blacklist">大舞台黑名单</label>
           <div>
             <textarea id="tip-limit-blacklist" name="blacklist" aria-describedby="tip-limit-blacklist-help"></textarea>
-            <p class="limits-help" id="tip-limit-blacklist-help">多个用户名或 UID 请用英文逗号分隔。<strong class="limits-warning">加入后限制打赏。</strong></p>
+            <p class="limits-help" id="tip-limit-blacklist-help">多个用户名或 UID 请用英文逗号分隔。<strong class="limits-warning">加入后，该账户无法打赏他人。</strong></p>
           </div>
         </div>
         <div class="limits-row">
@@ -791,7 +794,7 @@ function renderMenu() {
     const label = '<span class="triangle" aria-hidden="true">▸</span>' + name;
     if (name !== '新大舞台统计') return '<div class="item">' + label + '</div>';
     const current = activeWorkspace === 'stage' ? ' aria-current="page"' : '';
-    return '<button class="item" type="button" id="stage-menu"' + current + '>' + label + '</button>';
+    return '<button class="item new-feature-outline" type="button" id="stage-menu" title="新增功能"' + current + '>' + label + '</button>';
   }).join('');
   $('stage-menu')?.addEventListener('click', () => showWorkspace('stage'));
 }
@@ -868,6 +871,7 @@ const tips = Array.from({length:26},(_,index) => {
   const sample = sampleTips[index % sampleTips.length];
   const [time,recipientFeed,senderFeed,recipient,sender,recipientUid,senderUid,feed,amount] = sample;
   const day = visits[Math.floor(index / sampleTips.length)].date;
+  const sampleLevel = index === 0 ? '内部0' : '外部0';
   const details = {
     recipient,recipientUid,sender,senderUid,feed,senderIp:'192.0.2.' + (30 + index),
     recipientStatus:'未',senderStatus:'未',
@@ -875,7 +879,10 @@ const tips = Array.from({length:26},(_,index) => {
     order:'fr_6629298651489430118_' + String(index + 1).padStart(8,'0'),
     type:'最后一舞', amount,
     memberType:tipMemberTypes[index % 4 === 0 ? 1 : 0],
-    memberGroup:index === 0 ? '内部0' : '外部0'
+    recipientAgents:['无','无','无'],
+    senderAgents:['无','无','无'],
+    recipientLevel:sampleLevel,
+    senderLevel:sampleLevel
   };
   return [
     {...details,feedUid:recipientFeed,direction:'收入'},
@@ -885,8 +892,8 @@ const tips = Array.from({length:26},(_,index) => {
 
 const columns = {
   tip: [
-    ['Feed流\n打赏人UID/\n被打赏人UID','feedUid',8], ['UID/标识会员/自身代理标识/上级代理标识','recipientUid',10],
-    ['被打赏人IP','recipientIp',5.5], ['动态内容','feed',10], ['打赏人\nUID/标识会员\n传统/合营/上级标识','senderUid',10],
+    ['Feed流\n打赏人UID/\n被打赏人UID','feedUid',8], ['被打赏人\nUID/昵称/标识会员/直营代理标识/合营代理表示/上级代理标识/层级','recipientUid',12],
+    ['被打赏人IP','recipientIp',5.5], ['动态内容','feed',10], ['打赏人\nUID/昵称/标识会员/直营代理标识/合营代理表示/上级代理标识/层级','senderUid',12],
     ['打赏人IP','senderIp',7], ['交易类型','direction',5], ['订单号','order',8],
     ['打赏终端/时间','time',8,true], ['打赏来源','source',9], ['被打赏平台','platform',8],
     ['打赏类型','type',5], ['打赏金额','amount',5,true]
@@ -925,8 +932,10 @@ function getTipCell(row,key) {
       const memberButton = '<button type="button" class="row-link" data-member="' + member + '" data-uid="' + row[key] + '">';
       const statusButton = status ? '<button type="button" class="member-status" data-member-mark="' + member +
         '" data-uid="' + row[key] + '" aria-haspopup="dialog" aria-label="设置标识：' + member + ' [' + status + ']">[' + status + ']</button>' : '';
+      const agents = isRecipient ? row.recipientAgents : row.senderAgents;
+      const level = isRecipient ? row.recipientLevel : row.senderLevel;
       return memberButton + row[key] + '</button><div class="member-name-line">' + memberButton + member +
-        '</button>' + statusButton + '</div>无/无<br>' + row.memberGroup;
+        '</button>' + statusButton + '</div>' + agents.join('/') + '<br>' + level;
     }
     case 'direction': return '<span class="' + (row.direction === '收入' ? 'income' : 'outgoing') + '">' + row.direction + '</span>';
     case 'time': return 'android<br>' + row.time;
@@ -1223,9 +1232,12 @@ function exportWorkbook(key) {
   const source = sortedRows(key).map(row => fields.map(field => {
     if (key === 'visit') return row[field];
     if (field === 'recipientUid' || field === 'senderUid') {
-      const member = field === 'recipientUid' ? row.recipient : row.sender;
+      const isRecipient = field === 'recipientUid';
+      const member = isRecipient ? row.recipient : row.sender;
       const status = tipMemberStatus(row,field);
-      return row[field] + ' / ' + member + (status ? '[' + status + ']' : '');
+      const agents = isRecipient ? row.recipientAgents : row.senderAgents;
+      const level = isRecipient ? row.recipientLevel : row.senderLevel;
+      return [row[field],member + (status ? '[' + status + ']' : ''),...agents,level].join(' / ');
     }
     if (field === 'time') return 'android / ' + row.time;
     return row[field] ?? '---';
