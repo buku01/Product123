@@ -217,15 +217,17 @@
   .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
   .dialog-actions button { padding: 6px 16px; border: 1px solid #dbe3ee; border-radius: 6px; background: #fff; color: inherit; }
   .dialog-actions button[type="submit"] { color: #fff; background: #1260c6; border-color: #1260c6; }
-  .finance-filters {
+  .finance-filters { margin-top: 28px; }
+  .finance-platform + .finance-platform { margin-top: 28px; }
+  .finance-filter-screens {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 366px));
     align-items: start;
     gap: 18px;
-    margin-top: 28px;
   }
   .commission { min-width: 0; }
-  .finance-filters h2 { margin: 0 0 6px; text-align: left; font-size: 14px; }
+  .finance-filters h2 { margin: 0 0 10px; text-align: left; font-size: 16px; }
+  .commission > h3 { margin: 0 0 6px; font-size: 14px; }
   .commission-paths { margin: 0 0 10px; padding: 0; list-style: none; font-size: 14px; font-weight: 600; }
   .commission-paths li + li { margin-top: 4px; }
   .commission .screen {
@@ -323,6 +325,67 @@
     color: #222;
     text-align: center;
   }
+  .commission-variant .commission-header strong { font-size: 18px; }
+  .commission-variant .query { padding: 10px 10px 20px; }
+  .commission-variant .presets [data-days="max"] { font-weight: inherit; }
+  .commission-variant .limit { margin: 21px 0 0; }
+  #commission-filter-1 .commission-row { padding-inline: 4cqw 6cqw; }
+  #commission-filter-1 .commission-row span::after {
+    width: 7px;
+    height: 7px;
+    color: #b9c3d2;
+  }
+  .inline-dates {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    padding: 12px 10px;
+    margin-top: 8px;
+    background: #fff;
+    font-size: 13px;
+  }
+  .inline-dates input {
+    width: 100%;
+    min-width: 0;
+    padding: 6px 3px;
+    border: 1px solid #d9ddeb;
+    border-radius: 4px;
+    color: inherit;
+    font-size: 12px;
+  }
+  .finance-platform:not([data-finance-platform="1"]) .commission-variant .screen,
+  .finance-platform:not([data-finance-platform="1"]) .member-report .screen {
+    min-height: 580px;
+    background: #ededed;
+    --preset: #4e8bf0;
+  }
+  .finance-platform[data-finance-platform="2"] .commission-variant .screen,
+  .finance-platform[data-finance-platform="2"] .member-report .screen {
+    --preset: linear-gradient(90deg, #ffd298, #f2a532);
+  }
+  .finance-platform:not([data-finance-platform="1"]) .member-report .member-types {
+    margin-top: 0;
+    min-height: 88px;
+    padding-top: 10px;
+  }
+  .finance-platform:not([data-finance-platform="1"]) .member-report .query { padding: 10px 10px 9px; }
+  .finance-platform:not([data-finance-platform="1"]) .member-report button { height: 36px; font-size: 13px; }
+  .finance-platform:not([data-finance-platform="1"]) :is(.commission-variant, .member-report) .presets button:not([aria-pressed="true"]),
+  .finance-platform:not([data-finance-platform="1"]) .member-types button:not([aria-pressed="true"]) { color: #777; }
+  .finance-platform:not([data-finance-platform="1"]) .commission-variant .presets button,
+  .finance-platform:not([data-finance-platform="1"]) .member-report .presets button,
+  .finance-platform:not([data-finance-platform="1"]) .member-types button { border-color: #d0d0d0; }
+  .room-footer .dismiss-icon {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #767987;
+    font-size: 40px;
+    font-weight: 300;
+    line-height: 1;
+  }
   .platform-overview { position: relative; }
   .requirements {
     max-width: 1100px;
@@ -346,8 +409,30 @@
       line-height: 1.4;
     }
   }
-  @media (min-width: 1150px) {
-    .finance-filters { grid-template-columns: repeat(3, minmax(0, 366px)); }
+  @media (min-width: 1200px) {
+    .finance-filters {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: clamp(14px, 1.6vw, 28px);
+    }
+    .finance-platform + .finance-platform { margin-top: 0; }
+    .finance-filter-screens { gap: 10px; }
+  }
+  .finance-filter-screens .room-records {
+    grid-column: 1 / -1;
+    width: min(100%, 366px);
+  }
+  @container (max-width: 265px) {
+    .finance-filters .commission .commission-header { padding-inline: 8px; font-size: 11px; }
+    .finance-filters .commission .commission-header strong { font-size: 14px; }
+    .finance-filters .commission .commission-header span:last-child { font-size: inherit; }
+    .finance-filters .commission .presets, .finance-filters .type-options { gap: 5px; }
+    .finance-filters .commission .presets button,
+    .finance-filters .commission .member-types button { font-size: clamp(9px, 4.75cqw, 12px); }
+    .inline-dates { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+    .inline-dates > span:first-child { grid-column: 1 / -1; }
+    .inline-dates input { font-size: 10px; }
   }
   @media (max-width: 960px) {
     main { max-width: 770px; }
@@ -356,7 +441,7 @@
   @media (max-width: 560px) {
     main { max-width: 405px; }
     .screens { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    .finance-filters { grid-template-columns: minmax(0, 366px); }
+    .finance-filter-screens { grid-template-columns: minmax(0, 366px); }
   }
 </style>
 </head>
@@ -374,74 +459,190 @@
     </section>
   </div>
   <div class="finance-filters">
-    <section class="commission" id="commission-filter" aria-label="提成记录筛选">
-      <h2>提成记录适用 1号、2号、3号</h2>
-      <ul class="commission-paths" aria-label="菜单路径">
-        <li>合营计划 → 财务 → 提成记录 → 记录筛选</li>
-        <li>推广中心 → 财务 → 提成记录 → 记录筛选</li>
-      </ul>
-      <article class="screen">
-        <header class="commission-header">
-          <span class="commission-back">返回</span>
-          <strong>提成记录</strong>
-          <span>确认选择</span>
-        </header>
-        <div class="query">
-          <p class="limit">**当前系统只支持查询近<span class="limit-days"></span>日的投注记录</p>
-          <p class="date-range" aria-live="polite" hidden></p>
-        </div>
-        <div class="commission-options">
-          <div class="commission-row">游戏查询 <span>28游戏-全部游戏-全部游戏</span></div>
-          <div class="commission-row">提成收益 <span>全部</span></div>
-        </div>
-      </article>
+    <section class="finance-platform" data-finance-platform="1" aria-labelledby="finance-platform-1">
+      <h2 id="finance-platform-1">1号</h2>
+      <div class="finance-filter-screens">
+        <section class="commission commission-variant" id="commission-filter-1" aria-label="提成记录筛选">
+          <h3>提成记录</h3>
+          <ul class="commission-paths" aria-label="菜单路径">
+            <li>合营计划 → 财务 → 提成记录 → 记录筛选</li>
+            <li>推广中心 → 财务 → 提成记录 → 记录筛选</li>
+          </ul>
+          <article class="screen">
+            <header class="commission-header">
+              <span class="commission-back" aria-hidden="true"></span>
+              <strong>记录筛选</strong>
+              <span>确认查询</span>
+            </header>
+            <div class="query">
+              <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
+              <p class="date-range" aria-live="polite" hidden></p>
+            </div>
+            <div class="inline-dates" role="group" aria-label="选择时间">
+              <span>选择时间</span>
+              <input type="date" aria-label="开始日期" required>
+              <span>至</span>
+              <input type="date" aria-label="结束日期" required>
+            </div>
+            <div class="commission-options">
+              <div class="commission-row">游戏查询 <span>全部游戏-全部游戏-全部游戏</span></div>
+              <div class="commission-row">提成收益 <span>全部</span></div>
+            </div>
+          </article>
+        </section>
+        <section class="commission member-report" id="member-report-filter-1" aria-label="会员报表记录筛选">
+          <h3>会员报表</h3>
+          <ul class="commission-paths" aria-label="菜单路径">
+            <li>合营计划 → 财务 → 会员报表 → 记录筛选</li>
+            <li>推广中心 → 财务 → 会员报表 → 记录筛选</li>
+          </ul>
+          <article class="screen">
+            <header class="commission-header">
+              <span class="commission-back" aria-hidden="true"></span>
+              <strong>会员报表</strong>
+              <span>确认查询</span>
+            </header>
+            <div class="query">
+              <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
+              <p class="date-range" aria-live="polite" hidden></p>
+            </div>
+            <div class="member-types">
+              <h3 id="member-type-label-1">类型</h3>
+              <div class="type-options" role="group" aria-labelledby="member-type-label-1">
+                <button type="button" aria-pressed="true">总盈亏</button>
+                <button type="button" aria-pressed="false">总提成</button>
+                <button type="button" aria-pressed="false">注册盈亏</button>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
     </section>
-    <section class="commission member-report" id="member-report-filter" aria-label="会员报表记录筛选">
-      <h2>会员报表适用 1号、2号、3号</h2>
-      <ul class="commission-paths" aria-label="菜单路径">
-        <li>合营计划 → 财务 → 会员报表 → 记录筛选</li>
-        <li>推广中心 → 财务 → 会员报表 → 记录筛选</li>
-      </ul>
-      <article class="screen">
-        <header class="commission-header">
-          <span class="commission-back" aria-hidden="true"></span>
-          <strong>会员报表</strong>
-          <span>确认查询</span>
-        </header>
-        <div class="query">
-          <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
-          <p class="date-range" aria-live="polite" hidden></p>
-        </div>
-        <div class="member-types">
-          <h3 id="member-type-label">类型</h3>
-          <div class="type-options" role="group" aria-labelledby="member-type-label">
-            <button type="button" aria-pressed="true">总盈亏</button>
-            <button type="button" aria-pressed="false">总提成</button>
-            <button type="button" aria-pressed="false">注册盈亏</button>
-          </div>
-        </div>
-      </article>
+    <section class="finance-platform" data-finance-platform="2" aria-labelledby="finance-platform-2">
+      <h2 id="finance-platform-2">2号</h2>
+      <div class="finance-filter-screens">
+        <section class="commission commission-variant" id="commission-filter-2" aria-label="提成记录筛选">
+          <h3>提成记录</h3>
+          <ul class="commission-paths" aria-label="菜单路径">
+            <li>合营计划 → 财务 → 提成记录 → 记录筛选</li>
+            <li>推广中心 → 财务 → 提成记录 → 记录筛选</li>
+          </ul>
+          <article class="screen">
+            <header class="commission-header">
+              <span class="commission-back" aria-hidden="true"></span>
+              <strong>提成记录</strong>
+              <span>确认查询</span>
+            </header>
+            <div class="query">
+              <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
+              <p class="date-range" aria-live="polite" hidden></p>
+            </div>
+            <div class="commission-options">
+              <div class="commission-row">游戏查询 <span>28游戏-全部游戏-全部游戏</span></div>
+            </div>
+            <footer class="room-footer"><span>关闭</span></footer>
+          </article>
+        </section>
+        <section class="commission member-report" id="member-report-filter-2" aria-label="会员报表记录筛选">
+          <h3>会员报表</h3>
+          <ul class="commission-paths" aria-label="菜单路径">
+            <li>合营计划 → 财务 → 会员报表 → 记录筛选</li>
+            <li>推广中心 → 财务 → 会员报表 → 记录筛选</li>
+          </ul>
+          <article class="screen">
+            <header class="commission-header">
+              <span class="commission-back" aria-hidden="true"></span>
+              <strong>会员报表</strong>
+              <span>确认查询</span>
+            </header>
+            <div class="query">
+              <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
+              <p class="date-range" aria-live="polite" hidden></p>
+            </div>
+            <div class="member-types">
+              <h3 id="member-type-label-2">类型</h3>
+              <div class="type-options" role="group" aria-labelledby="member-type-label-2">
+                <button type="button" aria-pressed="true">总盈亏</button>
+                <button type="button" aria-pressed="false">总提成</button>
+                <button type="button" aria-pressed="false">注册盈亏</button>
+              </div>
+            </div>
+            <footer class="room-footer"><span class="dismiss-icon" role="img" aria-label="关闭">×</span></footer>
+          </article>
+        </section>
+      </div>
     </section>
-    <section class="commission room-records" id="room-records-filter" aria-label="自营游戏房间下注记录筛选">
-      <h2>自营游戏房间下注记录（仅3号）</h2>
-      <ul class="commission-paths" aria-label="菜单路径">
-        <li>自营游戏房间 → 群功能设置 → 下注记录 → 记录筛选</li>
-      </ul>
-      <article class="screen">
-        <header class="commission-header">
-          <span class="commission-back" aria-hidden="true"></span>
-          <strong>下注记录</strong>
-          <span>确认查询</span>
-        </header>
-        <div class="query">
-          <p class="limit">*当前系统只支持查询近<span class="limit-days"></span>日的投注记录</p>
-          <p class="date-range" aria-live="polite" hidden></p>
-        </div>
-        <div class="commission-options">
-          <div class="commission-row">游戏查询 <span>28游戏-分分28-2.0/4.2/4.6</span></div>
-        </div>
-        <footer class="room-footer"><span>关闭</span></footer>
-      </article>
+    <section class="finance-platform" data-finance-platform="3" aria-labelledby="finance-platform-3">
+      <h2 id="finance-platform-3">3号</h2>
+      <div class="finance-filter-screens">
+        <section class="commission commission-variant" id="commission-filter-3" aria-label="提成记录筛选">
+          <h3>提成记录</h3>
+          <ul class="commission-paths" aria-label="菜单路径">
+            <li>合营计划 → 财务 → 提成记录 → 记录筛选</li>
+            <li>推广中心 → 财务 → 提成记录 → 记录筛选</li>
+          </ul>
+          <article class="screen">
+            <header class="commission-header">
+              <span class="commission-back" aria-hidden="true"></span>
+              <strong>提成记录</strong>
+              <span>确认选择</span>
+            </header>
+            <div class="query">
+              <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
+              <p class="date-range" aria-live="polite" hidden></p>
+            </div>
+            <footer class="room-footer"><span class="dismiss-icon" role="img" aria-label="关闭">×</span></footer>
+          </article>
+        </section>
+        <section class="commission member-report" id="member-report-filter-3" aria-label="会员报表记录筛选">
+          <h3>会员报表</h3>
+          <ul class="commission-paths" aria-label="菜单路径">
+            <li>合营计划 → 财务 → 会员报表 → 记录筛选</li>
+            <li>推广中心 → 财务 → 会员报表 → 记录筛选</li>
+          </ul>
+          <article class="screen">
+            <header class="commission-header">
+              <span class="commission-back" aria-hidden="true"></span>
+              <strong>会员报表</strong>
+              <span>确认查询</span>
+            </header>
+            <div class="query">
+              <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
+              <p class="date-range" aria-live="polite" hidden></p>
+            </div>
+            <div class="member-types">
+              <h3 id="member-type-label-3">类型</h3>
+              <div class="type-options" role="group" aria-labelledby="member-type-label-3">
+                <button type="button" aria-pressed="true">总盈亏</button>
+                <button type="button" aria-pressed="false">总提成</button>
+                <button type="button" aria-pressed="false">注册盈亏</button>
+              </div>
+            </div>
+            <footer class="room-footer"><span class="dismiss-icon" role="img" aria-label="关闭">×</span></footer>
+          </article>
+        </section>
+        <section class="commission room-records" id="room-records-filter" aria-label="自营游戏房间下注记录筛选">
+          <h3>自营游戏房间下注记录（仅3号）</h3>
+          <ul class="commission-paths" aria-label="菜单路径">
+            <li>自营游戏房间 → 群功能设置 → 下注记录 → 记录筛选</li>
+          </ul>
+          <article class="screen">
+            <header class="commission-header">
+              <span class="commission-back" aria-hidden="true"></span>
+              <strong>下注记录</strong>
+              <span>确认查询</span>
+            </header>
+            <div class="query">
+              <p class="limit">*当前系统只支持查询近<span class="limit-days"></span>日的投注记录</p>
+              <p class="date-range" aria-live="polite" hidden></p>
+            </div>
+            <div class="commission-options">
+              <div class="commission-row">游戏查询 <span>28游戏-分分28-2.0/4.2/4.6</span></div>
+            </div>
+            <footer class="room-footer"><span>关闭</span></footer>
+          </article>
+        </section>
+      </div>
     </section>
   </div>
 </main>
@@ -555,34 +756,47 @@
     platforms.append(platform)
   }
 
-  const commission = document.querySelector('#commission-filter')
-  const commissionPresets = template.content.querySelector('.presets').cloneNode(true)
-  commissionPresets.querySelector('[data-days="1"]').setAttribute('aria-pressed', 'false')
-  commissionPresets.querySelector('[data-days="max"]').setAttribute('aria-pressed', 'true')
-  commission.querySelector('.limit-days').textContent = MAX_DAYS
-  commission.querySelector('.date-range').before(commissionPresets)
+  for (const filter of document.querySelectorAll('.finance-filters .commission')) {
+    const presets = template.content.querySelector('.presets').cloneNode(true)
+    const limit = filter.querySelector('.limit-days')
+    if (limit) limit.textContent = MAX_DAYS
 
-  const memberReport = document.querySelector('#member-report-filter')
-  const memberPresets = template.content.querySelector('.presets').cloneNode(true)
-  memberPresets.querySelector('[data-days="7"]').textContent = '近七日'
-  memberReport.querySelector('.limit-days').textContent = MAX_DAYS
-  memberReport.querySelector('.limit').before(memberPresets)
+    if (filter.id === 'member-report-filter-1') {
+      presets.querySelector('[data-days="7"]').textContent = '近七日'
+    }
+    const noticeAfterPresets = filter.matches('.commission-variant, .member-report')
+      ? limit?.closest('.limit')
+      : null
+    const nextElement = noticeAfterPresets || filter.querySelector('.date-range')
+    nextElement.before(presets)
+  }
 
-  const roomRecords = document.querySelector('#room-records-filter')
-  const roomPresets = template.content.querySelector('.presets').cloneNode(true)
-  roomRecords.querySelector('.limit-days').textContent = MAX_DAYS
-  roomRecords.querySelector('.date-range').before(roomPresets)
-
-  const typeOptions = memberReport.querySelector('.type-options')
-  typeOptions.addEventListener('click', event => {
-    const selected = event.target.closest('button')
-    if (!selected) return
-    typeOptions.querySelectorAll('button').forEach(button => {
-      button.setAttribute('aria-pressed', button === selected)
-    })
+  const commissionOne = document.querySelector('#commission-filter-1')
+  const inlineDates = commissionOne.querySelector('.inline-dates')
+  const [inlineStart, inlineEnd] = inlineDates.querySelectorAll('input')
+  inlineStart.min = dateBefore(MAX_DAYS - 1)
+  inlineEnd.max = dateBefore(0)
+  inlineStart.value = dateBefore(10)
+  inlineEnd.value = inlineEnd.max
+  inlineDates.addEventListener('input', () => {
+    inlineStart.max = inlineEnd.value || inlineEnd.max
+    inlineEnd.min = inlineStart.value || inlineStart.min
   })
+  inlineStart.max = inlineEnd.value
+  inlineEnd.min = inlineStart.value
+  commissionOne.querySelector('[data-days="1"]').setAttribute('aria-pressed', 'false')
+  commissionOne.querySelector('[data-days="custom"]').setAttribute('aria-pressed', 'true')
+  commissionOne.querySelector('[data-days="custom"]').removeAttribute('aria-haspopup')
 
   document.querySelector('main').addEventListener('click', event => {
+    const typeButton = event.target.closest('.type-options button')
+    if (typeButton) {
+      typeButton.closest('.type-options').querySelectorAll('button').forEach(button => {
+        button.setAttribute('aria-pressed', button === typeButton)
+      })
+      return
+    }
+
     const button = event.target.closest('button[data-view], button[data-days]')
     if (!button) return
 
@@ -592,6 +806,15 @@
     }
 
     const days = button.dataset.days
+    if (commissionOne.contains(button)) {
+      inlineDates.hidden = days !== 'custom'
+      if (days === 'custom') {
+        showRange(button, inlineStart.value, inlineEnd.value)
+        commissionOne.querySelector('.date-range').hidden = true
+        return
+      }
+    }
+
     if (days === 'custom') {
       customButton = button
       start.min = dateBefore(MAX_DAYS - 1)
