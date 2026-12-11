@@ -14,9 +14,8 @@
   body { margin: 0; }
   main { max-width: 2390px; margin: auto; padding: 14px; }
   h2 { margin: 0; font-size: 16px; text-align: center; }
-  button, input { font: inherit; }
-  button { cursor: pointer; }
-  button:focus-visible, input:focus-visible { outline: 2px solid #2460bb; outline-offset: -2px; }
+  button { font: inherit; }
+  button:disabled { opacity: 1; cursor: default; }
   [hidden] { display: none !important; }
   .platforms, .screens { display: grid; }
   .platforms { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2vw, 35px); }
@@ -115,7 +114,6 @@
     font-size: 3.15cqw;
     font-weight: 650;
   }
-  .date-range { margin: 1cqw 0 0; color: #596992; font-size: 3cqw; }
   .content { margin-top: 2.5cqw; background: #fff; }
   .scope {
     display: flex;
@@ -209,14 +207,6 @@
     background: #aab3ca;
     transform: rotate(45deg);
   }
-  dialog { width: min(360px, calc(100% - 24px)); border: 1px solid #dbe3ee; border-radius: 10px; padding: 20px; color: inherit; }
-  dialog h2 { text-align: start; }
-  dialog::backdrop { background: #172b4d66; }
-  dialog label { display: grid; gap: 4px; margin: 12px 0; }
-  dialog input { width: 100%; min-width: 0; padding: 8px; border: 1px solid #bdc9da; border-radius: 6px; }
-  .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
-  .dialog-actions button { padding: 6px 16px; border: 1px solid #dbe3ee; border-radius: 6px; background: #fff; color: inherit; }
-  .dialog-actions button[type="submit"] { color: #fff; background: #1260c6; border-color: #1260c6; }
   .finance-filters { margin-top: 28px; }
   .finance-platform + .finance-platform { margin-top: 28px; }
   .finance-filter-screens {
@@ -345,7 +335,11 @@
     background: #fff;
     font-size: 13px;
   }
-  .inline-dates input {
+  .inline-dates time {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
     width: 100%;
     min-width: 0;
     padding: 6px 3px;
@@ -354,6 +348,7 @@
     color: inherit;
     font-size: 12px;
   }
+  .inline-dates time::after { content: "▾"; color: #6b86af; }
   .finance-platform:not([data-finance-platform="1"]) .commission-variant .screen,
   .finance-platform:not([data-finance-platform="1"]) .member-report .screen {
     min-height: 580px;
@@ -432,7 +427,7 @@
     .finance-filters .commission .member-types button { font-size: clamp(9px, 4.75cqw, 12px); }
     .inline-dates { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
     .inline-dates > span:first-child { grid-column: 1 / -1; }
-    .inline-dates input { font-size: 10px; }
+    .inline-dates time { font-size: 10px; }
   }
   @media (max-width: 960px) {
     main { max-width: 770px; }
@@ -476,13 +471,13 @@
             </header>
             <div class="query">
               <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
-              <p class="date-range" aria-live="polite" hidden></p>
+
             </div>
             <div class="inline-dates" role="group" aria-label="选择时间">
               <span>选择时间</span>
-              <input type="date" aria-label="开始日期" required>
+              <time datetime="2026-12-01" aria-label="开始日期 2026年12月1日">2026/12/01</time>
               <span>至</span>
-              <input type="date" aria-label="结束日期" required>
+              <time datetime="2026-12-11" aria-label="结束日期 2026年12月11日">2026/12/11</time>
             </div>
             <div class="commission-options">
               <div class="commission-row">游戏查询 <span>全部游戏-全部游戏-全部游戏</span></div>
@@ -504,14 +499,14 @@
             </header>
             <div class="query">
               <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
-              <p class="date-range" aria-live="polite" hidden></p>
+
             </div>
             <div class="member-types">
               <h3 id="member-type-label-1">类型</h3>
               <div class="type-options" role="group" aria-labelledby="member-type-label-1">
-                <button type="button" aria-pressed="true">总盈亏</button>
-                <button type="button" aria-pressed="false">总提成</button>
-                <button type="button" aria-pressed="false">注册盈亏</button>
+                <button type="button" disabled aria-pressed="true">总盈亏</button>
+                <button type="button" disabled aria-pressed="false">总提成</button>
+                <button type="button" disabled aria-pressed="false">注册盈亏</button>
               </div>
             </div>
           </article>
@@ -535,7 +530,7 @@
             </header>
             <div class="query">
               <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
-              <p class="date-range" aria-live="polite" hidden></p>
+
             </div>
             <div class="commission-options">
               <div class="commission-row">游戏查询 <span>28游戏-全部游戏-全部游戏</span></div>
@@ -557,14 +552,14 @@
             </header>
             <div class="query">
               <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
-              <p class="date-range" aria-live="polite" hidden></p>
+
             </div>
             <div class="member-types">
               <h3 id="member-type-label-2">类型</h3>
               <div class="type-options" role="group" aria-labelledby="member-type-label-2">
-                <button type="button" aria-pressed="true">总盈亏</button>
-                <button type="button" aria-pressed="false">总提成</button>
-                <button type="button" aria-pressed="false">注册盈亏</button>
+                <button type="button" disabled aria-pressed="true">总盈亏</button>
+                <button type="button" disabled aria-pressed="false">总提成</button>
+                <button type="button" disabled aria-pressed="false">注册盈亏</button>
               </div>
             </div>
             <footer class="room-footer"><span class="dismiss-icon" role="img" aria-label="关闭">×</span></footer>
@@ -589,7 +584,7 @@
             </header>
             <div class="query">
               <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
-              <p class="date-range" aria-live="polite" hidden></p>
+
             </div>
             <footer class="room-footer"><span class="dismiss-icon" role="img" aria-label="关闭">×</span></footer>
           </article>
@@ -608,14 +603,14 @@
             </header>
             <div class="query">
               <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
-              <p class="date-range" aria-live="polite" hidden></p>
+
             </div>
             <div class="member-types">
               <h3 id="member-type-label-3">类型</h3>
               <div class="type-options" role="group" aria-labelledby="member-type-label-3">
-                <button type="button" aria-pressed="true">总盈亏</button>
-                <button type="button" aria-pressed="false">总提成</button>
-                <button type="button" aria-pressed="false">注册盈亏</button>
+                <button type="button" disabled aria-pressed="true">总盈亏</button>
+                <button type="button" disabled aria-pressed="false">总提成</button>
+                <button type="button" disabled aria-pressed="false">注册盈亏</button>
               </div>
             </div>
             <footer class="room-footer"><span class="dismiss-icon" role="img" aria-label="关闭">×</span></footer>
@@ -634,7 +629,7 @@
             </header>
             <div class="query">
               <p class="limit">*当前系统只支持查询近<span class="limit-days"></span>日的投注记录</p>
-              <p class="date-range" aria-live="polite" hidden></p>
+
             </div>
             <div class="commission-options">
               <div class="commission-row">游戏查询 <span>28游戏-分分28-2.0/4.2/4.6</span></div>
@@ -651,20 +646,20 @@
   <article class="screen">
     <nav class="tabs" aria-label="投注记录页签">
       <span class="back-icon" aria-hidden="true"></span>
-      <button type="button" data-view="details">下注明细记录</button>
-      <button type="button" data-view="totals">场馆下注总计</button>
+      <button type="button" disabled data-view="details">下注明细记录</button>
+      <button type="button" disabled data-view="totals">场馆下注总计</button>
     </nav>
     <div class="query">
       <div class="presets" role="group" aria-label="查询时间">
-        <button type="button" data-days="1" aria-pressed="true">今日</button>
-        <button type="button" data-days="yesterday" aria-pressed="false">昨日</button>
-        <button type="button" data-days="7" aria-pressed="false">近7日</button>
-        <button type="button" data-days="30" aria-pressed="false">近30日</button>
-        <button type="button" data-days="max" aria-pressed="false">最大查询</button>
-        <button type="button" data-days="custom" aria-pressed="false" aria-haspopup="dialog">自定义</button>
+        <button type="button" disabled data-days="1" aria-pressed="true">今日</button>
+        <button type="button" disabled data-days="yesterday" aria-pressed="false">昨日</button>
+        <button type="button" disabled data-days="7" aria-pressed="false">近7日</button>
+        <button type="button" disabled data-days="30" aria-pressed="false">近30日</button>
+        <button type="button" disabled data-days="max" aria-pressed="false">最大查询</button>
+        <button type="button" disabled data-days="custom" aria-pressed="false">自定义</button>
       </div>
       <p class="limit">*当前系统只支持查询近<span class="limit-days"></span>日的投注记录</p>
-      <p class="date-range" aria-live="polite" hidden></p>
+
     </div>
     <div class="content">
       <div class="scope details-scope">游戏查询 <span>28游戏-全部游戏-全部游戏</span></div>
@@ -683,35 +678,10 @@
   </article>
 </template>
 
-<dialog id="custom-range" aria-labelledby="range-title">
-  <form>
-    <h2 id="range-title">自定义查询日期</h2>
-    <label>开始日期 <input name="start" type="date" required></label>
-    <label>结束日期 <input name="end" type="date" required></label>
-    <div class="dialog-actions">
-      <button type="button" id="cancel-range">取消</button>
-      <button type="submit">确定</button>
-    </div>
-  </form>
-</dialog>
-
 <script>
   const MAX_DAYS = 45
   const platforms = document.querySelector('.platforms')
   const template = document.querySelector('#screen-template')
-  const dialog = document.querySelector('#custom-range')
-  const form = dialog.querySelector('form')
-  const start = form.elements.start
-  const end = form.elements.end
-  let customButton
-
-  function dateBefore(days) {
-    const date = new Date()
-    date.setDate(date.getDate() - days)
-    const month = String(date.getMonth() + 1).padStart(2, '0')
-    const day = String(date.getDate()).padStart(2, '0')
-    return `${date.getFullYear()}-${month}-${day}`
-  }
 
   function showView(screen, view) {
     screen.querySelectorAll('[data-view]').forEach(button => {
@@ -721,16 +691,6 @@
     screen.querySelector('.details-scope').hidden = view !== 'details'
     screen.querySelector('.totals-label').hidden = view !== 'totals'
     screen.querySelector('.empty').setAttribute('aria-hidden', view === 'totals' && screen.dataset.platform === '1')
-  }
-
-  function showRange(button, from, to) {
-    const screen = button.closest('.screen')
-    screen.querySelectorAll('[data-days]').forEach(preset => {
-      preset.setAttribute('aria-pressed', preset === button)
-    })
-    const range = screen.querySelector('.date-range')
-    range.textContent = from === to ? from : `${from} 至 ${to}`
-    range.hidden = false
   }
 
   for (const number of [1, 2, 3]) {
@@ -764,91 +724,17 @@
     if (filter.id === 'member-report-filter-1') {
       presets.querySelector('[data-days="7"]').textContent = '近七日'
     }
-    const noticeAfterPresets = filter.matches('.commission-variant, .member-report')
-      ? limit?.closest('.limit')
-      : null
-    const nextElement = noticeAfterPresets || filter.querySelector('.date-range')
-    nextElement.before(presets)
+    if (filter.id === 'commission-filter-1') {
+      presets.querySelector('[data-days="1"]').setAttribute('aria-pressed', 'false')
+      presets.querySelector('[data-days="custom"]').setAttribute('aria-pressed', 'true')
+    }
+    const notice = limit?.closest('.limit')
+    if (notice && filter.matches('.commission-variant, .member-report')) {
+      notice.before(presets)
+    } else {
+      filter.querySelector('.query').append(presets)
+    }
   }
-
-  const commissionOne = document.querySelector('#commission-filter-1')
-  const inlineDates = commissionOne.querySelector('.inline-dates')
-  const [inlineStart, inlineEnd] = inlineDates.querySelectorAll('input')
-  inlineStart.min = dateBefore(MAX_DAYS - 1)
-  inlineEnd.max = dateBefore(0)
-  inlineStart.value = dateBefore(10)
-  inlineEnd.value = inlineEnd.max
-  inlineDates.addEventListener('input', () => {
-    inlineStart.max = inlineEnd.value || inlineEnd.max
-    inlineEnd.min = inlineStart.value || inlineStart.min
-  })
-  inlineStart.max = inlineEnd.value
-  inlineEnd.min = inlineStart.value
-  commissionOne.querySelector('[data-days="1"]').setAttribute('aria-pressed', 'false')
-  commissionOne.querySelector('[data-days="custom"]').setAttribute('aria-pressed', 'true')
-  commissionOne.querySelector('[data-days="custom"]').removeAttribute('aria-haspopup')
-
-  document.querySelector('main').addEventListener('click', event => {
-    const typeButton = event.target.closest('.type-options button')
-    if (typeButton) {
-      typeButton.closest('.type-options').querySelectorAll('button').forEach(button => {
-        button.setAttribute('aria-pressed', button === typeButton)
-      })
-      return
-    }
-
-    const button = event.target.closest('button[data-view], button[data-days]')
-    if (!button) return
-
-    if (button.dataset.view) {
-      showView(button.closest('.screen'), button.dataset.view)
-      return
-    }
-
-    const days = button.dataset.days
-    if (commissionOne.contains(button)) {
-      inlineDates.hidden = days !== 'custom'
-      if (days === 'custom') {
-        showRange(button, inlineStart.value, inlineEnd.value)
-        commissionOne.querySelector('.date-range').hidden = true
-        return
-      }
-    }
-
-    if (days === 'custom') {
-      customButton = button
-      start.min = dateBefore(MAX_DAYS - 1)
-      start.max = end.max = dateBefore(0)
-      start.value = button.dataset.start || start.min
-      end.value = button.dataset.end || end.max
-      end.min = start.value
-      dialog.showModal()
-      return
-    }
-
-    if (days === 'yesterday') {
-      const yesterday = dateBefore(1)
-      showRange(button, yesterday, yesterday)
-      return
-    }
-
-    const count = days === 'max' ? MAX_DAYS : Number(days)
-    showRange(button, dateBefore(count - 1), dateBefore(0))
-  })
-
-  start.addEventListener('input', () => {
-    end.min = start.value || start.min
-  })
-
-  document.querySelector('#cancel-range').addEventListener('click', () => dialog.close())
-
-  form.addEventListener('submit', event => {
-    event.preventDefault()
-    customButton.dataset.start = start.value
-    customButton.dataset.end = end.value
-    showRange(customButton, start.value, end.value)
-    dialog.close()
-  })
 </script>
 </body>
 </html>
