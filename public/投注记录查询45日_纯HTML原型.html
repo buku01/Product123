@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投注记录查询原型</title>
+<style>
+  :root {
+    font: 15px/1.45 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #202746;
+    background: #eceef2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 2390px; margin: auto; padding: 14px; }
+  h2 { margin: 0; font-size: 16px; text-align: center; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #2460bb; outline-offset: -2px; }
+  [hidden] { display: none !important; }
+  .platforms, .screens { display: grid; }
+  .platforms { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2vw, 35px); }
+  .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .platform {
+    --accent: #1880fb;
+    --preset: linear-gradient(90deg, #1ad5ed, #118afa);
+    min-width: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .platform[data-platform="2"] {
+    --accent: #ed9d47;
+    --preset: linear-gradient(90deg, #ffdbb3, #f4a64f);
+  }
+  .platform[data-platform="1"] .screens { gap: 2px; }
+  .screen {
+    min-width: 0;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    background: #f1f4f8;
+    box-shadow: 0 0 0 1px #e0e3eb;
+  }
+  .tabs {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 3cqw;
+    height: 12cqw;
+    background: #fff;
+  }
+  .back-icon {
+    position: absolute;
+    inset: 50% auto auto 4.6cqw;
+    width: 3.3cqw;
+    height: 3.3cqw;
+    border-left: max(1px, .65cqw) solid #202746;
+    border-bottom: max(1px, .65cqw) solid #202746;
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .tabs button {
+    position: relative;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #202437;
+    font-size: 4.25cqw;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .tabs [aria-pressed="true"] { color: var(--accent); }
+  .tabs [aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 18% 0;
+    height: 1.1cqw;
+    border-radius: 1.1cqw 1.1cqw 0 0;
+    background: var(--accent);
+  }
+  .query { margin-top: 2.25cqw; padding: 2.2cqw 2.4cqw 1.25cqw; background: #fff; }
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.65cqw 1.65cqw;
+    margin-right: 2.25cqw;
+  }
+  .presets button {
+    min-width: 0;
+    height: 11cqw;
+    padding: 0;
+    border: max(1px, .3cqw) solid #d9ddeb;
+    border-radius: 1.2cqw;
+    background: #fff;
+    color: #252b40;
+    font-size: 3.75cqw;
+    white-space: nowrap;
+  }
+  .presets [aria-pressed="true"] { background: var(--preset); color: #fff; }
+  .presets [data-days="max"] { position: relative; }
+  .presets [data-days="max"]::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 1px dashed #f52222;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .limit {
+    display: table;
+    margin: 2.35cqw 0 0 -2.4cqw;
+    padding: 1.1cqw 2cqw;
+    border: max(1px, .52cqw) dashed #f72222;
+    color: #596992;
+    font-size: 3.15cqw;
+    font-weight: 650;
+  }
+  .date-range { margin: 1cqw 0 0; color: #596992; font-size: 3cqw; }
+  .content { margin-top: 2.5cqw; background: #fff; }
+  .scope {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 12.5cqw;
+    padding: 0 3.6cqw;
+    font-size: 3.65cqw;
+  }
+  .details-scope span { display: flex; align-items: center; gap: 3.5cqw; }
+  .details-scope span::after {
+    content: "";
+    display: block;
+    width: 1.55cqw;
+    height: 1.55cqw;
+    border-top: max(1px, .4cqw) solid #c9cee0;
+    border-right: max(1px, .4cqw) solid #c9cee0;
+    transform: rotate(45deg);
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    margin: 0;
+    min-height: 16.7cqw;
+    text-align: center;
+    font-size: 3.65cqw;
+  }
+  .metrics dd { margin: 1.5cqw 0 0; color: #f6497b; font-variant-numeric: tabular-nums; }
+  .screen[data-mode="totals"] .metrics {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    min-height: 16cqw;
+    padding-inline: 2.5cqw;
+    font-size: 3cqw;
+  }
+  .screen[data-mode="totals"] .metrics div + div { border-left: 1px solid #ddd; }
+  .screen[data-mode="totals"] .metrics dd { margin-top: .35cqw; }
+  .empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 4.3cqw;
+    min-height: 93cqw;
+    padding-top: 24cqw;
+    color: #596f9f;
+    font-size: 3.2cqw;
+    font-weight: 650;
+  }
+  .screen[data-mode="totals"] .empty { min-height: 109.7cqw; padding-top: 21.5cqw; }
+  .platform[data-platform="1"] .screen[data-mode="details"] .empty { padding-top: 31cqw; }
+  .platform[data-platform="1"] .screen[data-mode="totals"] .empty {
+    color: transparent;
+    background: #fff;
+    border-top: 1px solid #ddd;
+  }
+  .platform[data-platform="1"] .screen[data-mode="totals"] .empty-icon { visibility: hidden; }
+  .empty-icon {
+    position: relative;
+    width: 18.7cqw;
+    height: 14.5cqw;
+    border: .78cqw solid #aab3ca;
+    border-radius: .75cqw;
+    background: #fff;
+  }
+  .empty-icon::before { content: ""; position: absolute; inset: 2.6cqw 0 auto; border-top: .72cqw solid #aab3ca; }
+  .empty-icon i {
+    position: absolute;
+    inset: .85cqw auto auto 1.2cqw;
+    width: .88cqw;
+    height: .88cqw;
+    border-radius: 50%;
+    background: #aab3ca;
+    box-shadow: 1.85cqw 0 #aab3ca, 3.7cqw 0 #aab3ca;
+  }
+  .empty-icon b {
+    position: absolute;
+    inset: 5.35cqw auto auto 6cqw;
+    width: 4.7cqw;
+    height: 4.7cqw;
+    border: .58cqw solid #aab3ca;
+    border-radius: 50%;
+  }
+  .empty-icon b::after {
+    content: "";
+    position: absolute;
+    inset: 3.65cqw auto auto 2.9cqw;
+    width: 2.65cqw;
+    height: 1.1cqw;
+    border-radius: 1cqw;
+    background: #aab3ca;
+    transform: rotate(45deg);
+  }
+  dialog { width: min(360px, calc(100% - 24px)); border: 1px solid #dbe3ee; border-radius: 10px; padding: 20px; color: inherit; }
+  dialog h2 { text-align: start; }
+  dialog::backdrop { background: #172b4d66; }
+  dialog label { display: grid; gap: 4px; margin: 12px 0; }
+  dialog input { width: 100%; min-width: 0; padding: 8px; border: 1px solid #bdc9da; border-radius: 6px; }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .dialog-actions button { padding: 6px 16px; border: 1px solid #dbe3ee; border-radius: 6px; background: #fff; color: inherit; }
+  .dialog-actions button[type="submit"] { color: #fff; background: #1260c6; border-color: #1260c6; }
+  .finance-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 366px));
+    align-items: start;
+    gap: 18px;
+    margin-top: 28px;
+  }
+  .commission { min-width: 0; }
+  .finance-filters h2 { margin: 0 0 6px; text-align: left; font-size: 14px; }
+  .commission-paths { margin: 0 0 10px; padding: 0; list-style: none; font-size: 14px; font-weight: 600; }
+  .commission-paths li + li { margin-top: 4px; }
+  .commission .screen {
+    --preset: linear-gradient(90deg, #15d2eb, #0e86fb);
+    min-height: 661px;
+    background: #f3f4f9;
+  }
+  .commission-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 43px;
+    padding: 0 14px;
+    border-bottom: 1px solid #f4f5f8;
+    background: #fff;
+    color: #333;
+    font-size: 14px;
+  }
+  .commission-header strong { font-size: 16px; }
+  .commission-header span:last-child { text-align: right; }
+  .commission-back::before, .commission-row span::after {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+  }
+  .commission-back::before { margin-right: 7px; transform: rotate(135deg); }
+  .commission .query { margin: 0; padding: 19px 8px 10px; }
+  .commission .presets { gap: 10px; margin: 0; }
+  .commission .presets button { height: 37px; font-size: 14px; }
+  .commission .presets [data-days="max"] { font-weight: 650; }
+  .commission .limit {
+    margin: 0 0 19px;
+    padding: 0;
+    border: 0;
+    outline: 2px solid #f52222;
+    outline-offset: 3px;
+    color: #6a7eaa;
+    font-size: 11px;
+  }
+  .commission-options { margin-top: 10px; background: #fff; }
+  .commission-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 50px;
+    gap: 8px;
+    padding: 0 12px 0 8px;
+    color: #18234f;
+    font-size: min(16px, 4.5cqw);
+  }
+  .commission-row span::after { margin-left: 7px; transform: rotate(-45deg); }
+  .member-report .screen { min-height: 598px; background: #f3f4f9; --preset: #247bff; }
+  .member-report .commission-header { height: 42px; border: 0; }
+  .member-report .commission-header strong, .member-report .commission-header span:last-child { font-size: 17px; }
+  .member-report .query { padding: 0 10px 7px; }
+  .member-report .presets { gap: 11px 12px; }
+  .member-report .presets button, .member-types button {
+    height: 30px;
+    border: 1px solid #dddfe4;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+  .member-report .presets [data-days="max"] { font-weight: inherit; }
+  .member-report [aria-pressed="true"] { border-color: #247bff; }
+  .member-report .limit { margin: 17px 8px 0; }
+  .member-types { margin-top: 18px; min-height: 126px; background: #fff; padding: 14px 10px; }
+  .member-types h3 { margin: 0 0 14px; font-size: 11px; font-weight: 500; }
+  .type-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .member-types button { padding: 0; background: #fff; color: #252b40; }
+  .member-types [aria-pressed="true"] { background: var(--preset); color: #fff; }
+  .room-records .screen {
+    min-height: 598px;
+    background: #edf0f9;
+    --preset: linear-gradient(90deg, #16d3ed, #087bef);
+  }
+  .room-records .commission-header { height: 45px; color: #202746; }
+  .room-records .commission-header strong { font-size: 18px; }
+  .room-records .query { padding: 12px 10px 20px; }
+  .room-records .limit { margin-bottom: 12px; font-size: 12px; font-weight: 400; }
+  .room-records .presets { gap: 10px; }
+  .room-records .presets button { height: 40px; }
+  .room-records .presets [data-days="max"] { font-weight: inherit; }
+  .room-records .commission-row { min-height: 52px; }
+  .room-records .commission-row span::after { color: #bfc6d8; }
+  .room-footer { display: flex; justify-content: center; margin-top: auto; padding: 18px; }
+  .room-footer span {
+    min-width: 90px;
+    padding: 6px 10px;
+    border: 1px solid #d2d2d2;
+    border-radius: 6px;
+    background: #fff;
+    color: #222;
+    text-align: center;
+  }
+  .platform-overview { position: relative; }
+  .requirements {
+    max-width: 1100px;
+    margin: 28px 0 0;
+    padding: 18px 20px;
+    border: 1px solid #d9ddeb;
+    background: #fff;
+  }
+  .requirements h2 { text-align: left; }
+  .requirements ul { margin: 10px 0 0; padding-inline-start: 1.25em; }
+  .requirements li + li { margin-top: 6px; }
+  @media (min-width: 1300px) {
+    .requirements {
+      position: absolute;
+      left: 2%;
+      bottom: 24px;
+      width: 69%;
+      margin: 0;
+      padding: 10px 14px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+  }
+  @media (min-width: 1150px) {
+    .finance-filters { grid-template-columns: repeat(3, minmax(0, 366px)); }
+  }
+  @media (max-width: 960px) {
+    main { max-width: 770px; }
+    .platforms { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    main { max-width: 405px; }
+    .screens { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .finance-filters { grid-template-columns: minmax(0, 366px); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="platform-overview">
+    <div class="platforms"></div>
+    <section class="requirements" aria-labelledby="requirements-title">
+      <h2 id="requirements-title">需求说明</h2>
+      <ul>
+        <li><strong>适用范围</strong>　1号、2号、3号的下注明细记录、场馆下注总计，以及从「合营计划」和「推广中心」进入的提成记录、会员报表筛选。自营游戏房间的下注记录筛选仅适用于 3号。</li>
+        <li><strong>前端显示</strong>　查询提示按后端返回信息显示，修改为可以查询近 45 日</li>
+        <li><strong>最大查询</strong>　前端直接用后端返回的最早和最晚可查询日期发起查询，起止日期均计入。后端调整范围后，前端读取新范围即可生效，无需发版。</li>
+      </ul>
+    </section>
+  </div>
+  <div class="finance-filters">
+    <section class="commission" id="commission-filter" aria-label="提成记录筛选">
+      <h2>提成记录适用 1号、2号、3号</h2>
+      <ul class="commission-paths" aria-label="菜单路径">
+        <li>合营计划 → 财务 → 提成记录 → 记录筛选</li>
+        <li>推广中心 → 财务 → 提成记录 → 记录筛选</li>
+      </ul>
+      <article class="screen">
+        <header class="commission-header">
+          <span class="commission-back">返回</span>
+          <strong>提成记录</strong>
+          <span>确认选择</span>
+        </header>
+        <div class="query">
+          <p class="limit">**当前系统只支持查询近<span class="limit-days"></span>日的投注记录</p>
+          <p class="date-range" aria-live="polite" hidden></p>
+        </div>
+        <div class="commission-options">
+          <div class="commission-row">游戏查询 <span>28游戏-全部游戏-全部游戏</span></div>
+          <div class="commission-row">提成收益 <span>全部</span></div>
+        </div>
+      </article>
+    </section>
+    <section class="commission member-report" id="member-report-filter" aria-label="会员报表记录筛选">
+      <h2>会员报表适用 1号、2号、3号</h2>
+      <ul class="commission-paths" aria-label="菜单路径">
+        <li>合营计划 → 财务 → 会员报表 → 记录筛选</li>
+        <li>推广中心 → 财务 → 会员报表 → 记录筛选</li>
+      </ul>
+      <article class="screen">
+        <header class="commission-header">
+          <span class="commission-back" aria-hidden="true"></span>
+          <strong>会员报表</strong>
+          <span>确认查询</span>
+        </header>
+        <div class="query">
+          <p class="limit">*当前系统支持查询最近<span class="limit-days"></span>日的记录</p>
+          <p class="date-range" aria-live="polite" hidden></p>
+        </div>
+        <div class="member-types">
+          <h3 id="member-type-label">类型</h3>
+          <div class="type-options" role="group" aria-labelledby="member-type-label">
+            <button type="button" aria-pressed="true">总盈亏</button>
+            <button type="button" aria-pressed="false">总提成</button>
+            <button type="button" aria-pressed="false">注册盈亏</button>
+          </div>
+        </div>
+      </article>
+    </section>
+    <section class="commission room-records" id="room-records-filter" aria-label="自营游戏房间下注记录筛选">
+      <h2>自营游戏房间下注记录（仅3号）</h2>
+      <ul class="commission-paths" aria-label="菜单路径">
+        <li>自营游戏房间 → 群功能设置 → 下注记录 → 记录筛选</li>
+      </ul>
+      <article class="screen">
+        <header class="commission-header">
+          <span class="commission-back" aria-hidden="true"></span>
+          <strong>下注记录</strong>
+          <span>确认查询</span>
+        </header>
+        <div class="query">
+          <p class="limit">*当前系统只支持查询近<span class="limit-days"></span>日的投注记录</p>
+          <p class="date-range" aria-live="polite" hidden></p>
+        </div>
+        <div class="commission-options">
+          <div class="commission-row">游戏查询 <span>28游戏-分分28-2.0/4.2/4.6</span></div>
+        </div>
+        <footer class="room-footer"><span>关闭</span></footer>
+      </article>
+    </section>
+  </div>
+</main>
+
+<template id="screen-template">
+  <article class="screen">
+    <nav class="tabs" aria-label="投注记录页签">
+      <span class="back-icon" aria-hidden="true"></span>
+      <button type="button" data-view="details">下注明细记录</button>
+      <button type="button" data-view="totals">场馆下注总计</button>
+    </nav>
+    <div class="query">
+      <div class="presets" role="group" aria-label="查询时间">
+        <button type="button" data-days="1" aria-pressed="true">今日</button>
+        <button type="button" data-days="yesterday" aria-pressed="false">昨日</button>
+        <button type="button" data-days="7" aria-pressed="false">近7日</button>
+        <button type="button" data-days="30" aria-pressed="false">近30日</button>
+        <button type="button" data-days="max" aria-pressed="false">最大查询</button>
+        <button type="button" data-days="custom" aria-pressed="false" aria-haspopup="dialog">自定义</button>
+      </div>
+      <p class="limit">*当前系统只支持查询近<span class="limit-days"></span>日的投注记录</p>
+      <p class="date-range" aria-live="polite" hidden></p>
+    </div>
+    <div class="content">
+      <div class="scope details-scope">游戏查询 <span>28游戏-全部游戏-全部游戏</span></div>
+      <dl class="metrics">
+        <div class="totals-label"><dt>全部游戏</dt></div>
+        <div><dt>投注总额</dt><dd>0.00</dd></div>
+        <div><dt>有效总流水</dt><dd>0.00</dd></div>
+        <div><dt>中奖金额</dt><dd>0.00</dd></div>
+        <div><dt>盈利金额</dt><dd>0.00</dd></div>
+      </dl>
+    </div>
+    <div class="empty">
+      <span class="empty-icon" aria-hidden="true"><i></i><b></b></span>
+      暂无更多数据
+    </div>
+  </article>
+</template>
+
+<dialog id="custom-range" aria-labelledby="range-title">
+  <form>
+    <h2 id="range-title">自定义查询日期</h2>
+    <label>开始日期 <input name="start" type="date" required></label>
+    <label>结束日期 <input name="end" type="date" required></label>
+    <div class="dialog-actions">
+      <button type="button" id="cancel-range">取消</button>
+      <button type="submit">确定</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const MAX_DAYS = 45
+  const platforms = document.querySelector('.platforms')
+  const template = document.querySelector('#screen-template')
+  const dialog = document.querySelector('#custom-range')
+  const form = dialog.querySelector('form')
+  const start = form.elements.start
+  const end = form.elements.end
+  let customButton
+
+  function dateBefore(days) {
+    const date = new Date()
+    date.setDate(date.getDate() - days)
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    return `${date.getFullYear()}-${month}-${day}`
+  }
+
+  function showView(screen, view) {
+    screen.querySelectorAll('[data-view]').forEach(button => {
+      button.setAttribute('aria-pressed', button.dataset.view === view)
+    })
+    screen.dataset.mode = view
+    screen.querySelector('.details-scope').hidden = view !== 'details'
+    screen.querySelector('.totals-label').hidden = view !== 'totals'
+    screen.querySelector('.empty').setAttribute('aria-hidden', view === 'totals' && screen.dataset.platform === '1')
+  }
+
+  function showRange(button, from, to) {
+    const screen = button.closest('.screen')
+    screen.querySelectorAll('[data-days]').forEach(preset => {
+      preset.setAttribute('aria-pressed', preset === button)
+    })
+    const range = screen.querySelector('.date-range')
+    range.textContent = from === to ? from : `${from} 至 ${to}`
+    range.hidden = false
+  }
+
+  for (const number of [1, 2, 3]) {
+    const platform = document.createElement('section')
+    platform.className = 'platform'
+    platform.dataset.platform = number
+    platform.setAttribute('aria-labelledby', `platform-${number}`)
+    const title = document.createElement('h2')
+    title.id = `platform-${number}`
+    title.textContent = `${number}号`
+    const screens = document.createElement('div')
+    screens.className = 'screens'
+
+    for (const view of ['details', 'totals']) {
+      const screen = template.content.firstElementChild.cloneNode(true)
+      screen.dataset.platform = number
+      screen.querySelector('.limit-days').textContent = MAX_DAYS
+      showView(screen, view)
+      screens.append(screen)
+    }
+
+    platform.append(screens, title)
+    platforms.append(platform)
+  }
+
+  const commission = document.querySelector('#commission-filter')
+  const commissionPresets = template.content.querySelector('.presets').cloneNode(true)
+  commissionPresets.querySelector('[data-days="1"]').setAttribute('aria-pressed', 'false')
+  commissionPresets.querySelector('[data-days="max"]').setAttribute('aria-pressed', 'true')
+  commission.querySelector('.limit-days').textContent = MAX_DAYS
+  commission.querySelector('.date-range').before(commissionPresets)
+
+  const memberReport = document.querySelector('#member-report-filter')
+  const memberPresets = template.content.querySelector('.presets').cloneNode(true)
+  memberPresets.querySelector('[data-days="7"]').textContent = '近七日'
+  memberReport.querySelector('.limit-days').textContent = MAX_DAYS
+  memberReport.querySelector('.limit').before(memberPresets)
+
+  const roomRecords = document.querySelector('#room-records-filter')
+  const roomPresets = template.content.querySelector('.presets').cloneNode(true)
+  roomRecords.querySelector('.limit-days').textContent = MAX_DAYS
+  roomRecords.querySelector('.date-range').before(roomPresets)
+
+  const typeOptions = memberReport.querySelector('.type-options')
+  typeOptions.addEventListener('click', event => {
+    const selected = event.target.closest('button')
+    if (!selected) return
+    typeOptions.querySelectorAll('button').forEach(button => {
+      button.setAttribute('aria-pressed', button === selected)
+    })
+  })
+
+  document.querySelector('main').addEventListener('click', event => {
+    const button = event.target.closest('button[data-view], button[data-days]')
+    if (!button) return
+
+    if (button.dataset.view) {
+      showView(button.closest('.screen'), button.dataset.view)
+      return
+    }
+
+    const days = button.dataset.days
+    if (days === 'custom') {
+      customButton = button
+      start.min = dateBefore(MAX_DAYS - 1)
+      start.max = end.max = dateBefore(0)
+      start.value = button.dataset.start || start.min
+      end.value = button.dataset.end || end.max
+      end.min = start.value
+      dialog.showModal()
+      return
+    }
+
+    if (days === 'yesterday') {
+      const yesterday = dateBefore(1)
+      showRange(button, yesterday, yesterday)
+      return
+    }
+
+    const count = days === 'max' ? MAX_DAYS : Number(days)
+    showRange(button, dateBefore(count - 1), dateBefore(0))
+  })
+
+  start.addEventListener('input', () => {
+    end.min = start.value || start.min
+  })
+
+  document.querySelector('#cancel-range').addEventListener('click', () => dialog.close())
+
+  form.addEventListener('submit', event => {
+    event.preventDefault()
+    customButton.dataset.start = start.value
+    customButton.dataset.end = end.value
+    showRange(customButton, start.value, end.value)
+    dialog.close()
+  })
+</script>
+</body>
+</html>
