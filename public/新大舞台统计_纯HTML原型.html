@@ -372,10 +372,10 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
               <thead><tr><th scope="col">列表字段</th><th scope="col">展示说明</th></tr></thead>
               <tbody>
                 <tr><th scope="row">Feed流 / 打赏人UID / 被打赏人UID</th><td>展示该笔记录关联的 Feed 流标识及人员角色。收入行标为「被打赏人」，支出行标为「打赏人」。</td></tr>
-                <tr><th scope="row">被打赏人<br>UID/昵称/标识会员/直营代理标识/合营代理表示/上级代理标识/层级</th><td>展示被打赏人的 UID、昵称、会员标识、直营代理标识、合营代理标识、上级代理标识和层级。点击 [未] 或 [已] 可打开「设置标识」。</td></tr>
+                <tr><th scope="row">被打赏人<br>UID/用户名/标识会员/直营代理标识/合营代理表示/上级代理标识/层级</th><td>展示被打赏人的 UID、用户名、会员标识、直营代理标识、合营代理标识、上级代理标识和层级。点击 [未] 或 [已] 可打开「设置标识」。</td></tr>
                 <tr><th scope="row">被打赏人IP</th><td>展示记录中关联的被打赏方 IP，缺失时显示「---」。</td></tr>
                 <tr><th scope="row">动态内容</th><td>展示被打赏动态在现有列表中的内容。</td></tr>
-                <tr><th scope="row">打赏人<br>UID/昵称/标识会员/直营代理标识/合营代理表示/上级代理标识/层级</th><td>展示打赏人的 UID、昵称、会员标识、直营代理标识、合营代理标识、上级代理标识和层级。点击 [未] 或 [已] 可打开「设置标识」。</td></tr>
+                <tr><th scope="row">打赏人<br>UID/用户名/标识会员/直营代理标识/合营代理表示/上级代理标识/层级</th><td>展示打赏人的 UID、用户名、会员标识、直营代理标识、合营代理标识、上级代理标识和层级。点击 [未] 或 [已] 可打开「设置标识」。</td></tr>
                 <tr><th scope="row">打赏人IP</th><td>展示打赏方发起该笔交易时记录的 IP。</td></tr>
                 <tr><th scope="row">交易类型</th><td>按资金方向显示「收入」或「支出」。</td></tr>
                 <tr><th scope="row">订单号</th><td>展示关联的打赏交易订单号，以便查询和核对流水。</td></tr>
@@ -1070,8 +1070,8 @@ const tips = Array.from({length:26},(_,index) => {
 
 const columns = {
   tip: [
-    ['Feed流\n打赏人UID/\n被打赏人UID','feedUid',8], ['被打赏人\nUID/昵称/标识会员/直营代理标识/合营代理表示/上级代理标识/层级','recipientUid',12],
-    ['被打赏人IP','recipientIp',5.5], ['动态内容','feed',10], ['打赏人\nUID/昵称/标识会员/直营代理标识/合营代理表示/上级代理标识/层级','senderUid',12],
+    ['Feed流\n打赏人UID/\n被打赏人UID','feedUid',8], ['被打赏人\nUID/用户名/标识会员/直营代理标识/合营代理表示/上级代理标识/层级','recipientUid',12],
+    ['被打赏人IP','recipientIp',5.5], ['动态内容','feed',10], ['打赏人\nUID/用户名/标识会员/直营代理标识/合营代理表示/上级代理标识/层级','senderUid',12],
     ['打赏人IP','senderIp',7], ['交易类型','direction',5], ['订单号','order',8],
     ['打赏终端/时间','time',8,true], ['打赏来源','source',9], ['被打赏平台','platform',8],
     ['打赏类型','type',5], ['打赏金额','amount',6.5,true]
