@@ -217,7 +217,7 @@
   }
   .commission { min-width: 0; }
   .finance-filters h2 { margin: 0 0 10px; text-align: left; font-size: 16px; }
-  .commission > h3 { margin: 0 0 6px; font-size: 14px; }
+  .commission > h3, .room-records-h5 > h3 { margin: 0 0 6px; font-size: 14px; }
   .commission-paths { margin: 0 0 10px; padding: 0; list-style: none; font-size: 14px; font-weight: 600; }
   .commission-paths li + li { margin-top: 4px; }
   .commission .screen {
@@ -414,10 +414,13 @@
     .finance-platform + .finance-platform { margin-top: 0; }
     .finance-filter-screens { gap: 10px; }
   }
-  .finance-filter-screens .room-records {
-    grid-column: 1 / -1;
-    width: min(100%, 366px);
+  .room-records-h5 {
+    --accent: #1880fb;
+    --preset: linear-gradient(90deg, #1ad5ed, #118afa);
+    min-width: 0;
   }
+  .room-records-h5 .tabs { border-top: 3px solid #292c3a; }
+  .room-records-h5 .empty { min-height: 133cqw; padding-top: 31cqw; }
   @container (max-width: 265px) {
     .finance-filters .commission .commission-header { padding-inline: 8px; font-size: 11px; }
     .finance-filters .commission .commission-header strong { font-size: 14px; }
@@ -448,7 +451,7 @@
       <h2 id="requirements-title">需求说明</h2>
       <ul>
         <li><strong>变更范围</strong>　本需求仅修改查询范围提示和「最大查询」选项的查询逻辑，见红色虚线内容。</li>
-        <li><strong>适用范围</strong>　1号、2号、3号的下注明细记录、场馆下注总计，以及从「合营计划」和「推广中心」进入的提成记录、会员报表筛选。自营游戏房间的下注记录筛选仅适用于 3号。</li>
+        <li><strong>适用范围</strong>　1号、2号、3号的下注明细记录、场馆下注总计，以及从「合营计划」进入的提成记录、会员报表筛选。1号、2号也适用这两个页面的「推广中心」入口。自营游戏房间的下注记录筛选适用于 3号的 APP 端和 H5 端。</li>
         <li><strong>前端显示</strong>　查询提示按后端返回信息显示，修改为可以查询近 45 日</li>
         <li><strong>最大查询</strong>　前端直接用后端返回的最早和最晚可查询日期发起查询，起止日期均计入。后端调整范围后，前端读取新范围即可生效，无需发版。</li>
       </ul>
@@ -575,7 +578,6 @@
           <h3>提成记录</h3>
           <ul class="commission-paths" aria-label="菜单路径">
             <li>合营计划 → 财务 → 提成记录 → 记录筛选</li>
-            <li>推广中心 → 财务 → 提成记录 → 记录筛选</li>
           </ul>
           <article class="screen">
             <header class="commission-header">
@@ -594,7 +596,6 @@
           <h3>会员报表</h3>
           <ul class="commission-paths" aria-label="菜单路径">
             <li>合营计划 → 财务 → 会员报表 → 记录筛选</li>
-            <li>推广中心 → 财务 → 会员报表 → 记录筛选</li>
           </ul>
           <article class="screen">
             <header class="commission-header">
@@ -617,8 +618,8 @@
             <footer class="room-footer"><span class="dismiss-icon" role="img" aria-label="关闭">×</span></footer>
           </article>
         </section>
-        <section class="commission room-records" id="room-records-filter" aria-label="自营游戏房间下注记录筛选">
-          <h3>自营游戏房间下注记录（仅3号）</h3>
+        <section class="commission room-records" id="room-records-filter" aria-labelledby="room-records-app-title">
+          <h3 id="room-records-app-title">自营游戏房间下注记录（仅3号）APP端</h3>
           <ul class="commission-paths" aria-label="菜单路径">
             <li>自营游戏房间 → 群功能设置 → 下注记录 → 记录筛选</li>
           </ul>
@@ -637,6 +638,12 @@
             </div>
             <footer class="room-footer"><span>关闭</span></footer>
           </article>
+        </section>
+        <section class="room-records-h5" id="room-records-h5" aria-labelledby="room-records-h5-title">
+          <h3 id="room-records-h5-title">自营游戏房间下注记录（仅3号）H5端</h3>
+          <ul class="commission-paths" aria-label="菜单路径">
+            <li>自营游戏房间 → 群功能设置 → 下注记录 → 记录筛选</li>
+          </ul>
         </section>
       </div>
     </section>
@@ -684,7 +691,10 @@
   const platforms = document.querySelector('.platforms')
   const template = document.querySelector('#screen-template')
 
-  function showView(screen, view) {
+  function createRecordScreen(number, view) {
+    const screen = template.content.firstElementChild.cloneNode(true)
+    screen.dataset.platform = number
+    screen.querySelector('.limit-days').textContent = MAX_DAYS
     screen.querySelectorAll('[data-view]').forEach(button => {
       button.setAttribute('aria-pressed', button.dataset.view === view)
     })
@@ -692,6 +702,7 @@
     screen.querySelector('.details-scope').hidden = view !== 'details'
     screen.querySelector('.totals-label').hidden = view !== 'totals'
     screen.querySelector('.empty').setAttribute('aria-hidden', view === 'totals' && screen.dataset.platform === '1')
+    return screen
   }
 
   for (const number of [1, 2, 3]) {
@@ -706,16 +717,14 @@
     screens.className = 'screens'
 
     for (const view of ['details', 'totals']) {
-      const screen = template.content.firstElementChild.cloneNode(true)
-      screen.dataset.platform = number
-      screen.querySelector('.limit-days').textContent = MAX_DAYS
-      showView(screen, view)
-      screens.append(screen)
+      screens.append(createRecordScreen(number, view))
     }
 
     platform.append(screens, title)
     platforms.append(platform)
   }
+
+  document.querySelector('#room-records-h5').append(createRecordScreen(3, 'details'))
 
   for (const filter of document.querySelectorAll('.finance-filters .commission')) {
     const presets = template.content.querySelector('.presets').cloneNode(true)
