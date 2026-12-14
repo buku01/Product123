@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新充值记录｜订单过期时间</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #202026; color: #333; font: 11px Arial, "Microsoft YaHei", "PingFang SC", sans-serif; }
+  .prototype-layout {
+    --prototype-scale: 1;
+    --note-left: calc(1178px * var(--prototype-scale));
+    position: relative;
+    min-height: 100vh;
+  }
+  .admin { position: relative; zoom: var(--prototype-scale); height: calc(100vh / var(--prototype-scale)); min-height: 260px; border-top: 4px solid #34343b; border-radius: 0 0 16px 16px; overflow: hidden; background: #fff; display: grid; grid-template: 36px 30px minmax(0, 1fr) / 143px minmax(0, 1fr); }
+  .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 3px; padding: 0 20px 0 15px; color: white; background: linear-gradient(100deg, #00b9ec, #88cef4 35%, #8bd0e8 66%, #168af6); white-space: nowrap; }
+  .brand { font-size: 13px; margin-right: 12px; }
+  .tool { display: grid; place-items: center; width: 26px; height: 20px; border-radius: 1px; font-size: 10px; background: #ff6200; box-shadow: inset 0 1px #ffffff45; }
+  .tool.green { background: #70a930; } .tool.violet { background: #a56ab8; }
+  .tool.count { width: 22px; color: #f20b15; background: white; }
+  .toggle { width: 35px; height: 18px; margin-left: 12px; border-radius: 10px; background: #49c517; }
+  .toggle::after { content: ""; display: block; margin-left: auto; margin-right: 1px; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; background: #42cafa; }
+  .notices { margin-left: auto; font-weight: bold; font-size: 9px; }
+  .notices b { color: #ff2229; margin-left: 4px; font-size: 7px; }
+  .search { background: #f3f3f3; border-right: 1px solid #ccc; border-bottom: 1px solid #ddd; padding: 5px 6px 2px; position: relative; }
+  .search::before { content: ""; position: absolute; top: 12px; left: 12px; width: 5px; height: 5px; border: 1.5px solid #999; border-radius: 50%; }
+  .search::after { content: ""; position: absolute; top: 19px; left: 18px; width: 4px; height: 1.5px; background: #999; transform: rotate(45deg); }
+  .search input { width: 100%; height: 23px; border: 1px solid #ccc; border-radius: 2px; background: #fff; padding: 0 4px 0 20px; font: inherit; }
+  .tabs { border-bottom: 1px solid #e1e1e1; display: flex; color: #007abf; font-weight: bold; align-items: stretch; }
+  .tab { display: grid; grid-auto-flow: column; place-content: center; gap: 7px; width: 88px; background: #ebeff0; border-right: 1px solid #fff; }
+  .tab.active { background: #d6e2e5; }
+  .tab b { color: white; }
+  .reload { margin: 0 17px 0 auto; align-self: start; color: #00c5a9; font: bold 20px/24px Arial, sans-serif; }
+  aside { min-height: 0; position: relative; border-right: 1px solid #ccc; padding: 10px 14px 0 0; background: #f8f8f8; overflow-y: auto; scrollbar-width: none; }
+  aside ul { padding: 0; margin: 0; list-style: none; }
+  aside li { min-height: 28.4px; display: flex; align-items: baseline; gap: 2px; padding: 6px 2px 6px 26px; line-height: 15px; background: #fff; border: 1px solid #e0e0e0; border-width: 1px 1px 0 0; color: #555; }
+  aside li.menu-highlight { position: relative; font-weight: 700; color: #333; }
+  aside li.menu-highlight::after { content: ""; position: absolute; inset: -1px 2px 0 9px; border: 3px solid #ff2417; pointer-events: none; }
+  aside li span { flex: none; color: #666; }
+  aside li.section { padding-left: 19px; gap: 5px; }
+  aside li.section:nth-last-child(-n+3) { padding-left: 9px; background: #f3f3f3; min-height: 31px; }
+  aside li.section b { margin-left: auto; padding-right: 4px; font: 16px/12px Arial, sans-serif; color: #777; }
+  .sidebar-thumb { position: absolute; top: 247px; bottom: 244px; left: 131px; width: 8px; border-radius: 5px; background: #c3c3c3; pointer-events: none; }
+  main { min-height: 0; overflow: hidden; padding: 0 29px 0 15px; background: linear-gradient(to left, #f6f6f6 0 13px, #fff 13px); }
+  .table-thumb { position: absolute; right: 2px; top: 39.75%; bottom: 7.8%; width: 8px; border-radius: 5px; background: #c3c3c3; pointer-events: none; }
+  table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 1732px; background: #fdfdfd; font-size: 9px; line-height: 15px; text-align: center; }
+  thead { height: 0; }
+  th { height: 0; padding: 0; border: 0; }
+  th span, caption { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+  td { border: 1px solid #d9d9d9; padding: 6px 4px 0; vertical-align: top; overflow-wrap: anywhere; }
+  .partial { height: 110px; }
+  .partial td { border-top: 0; padding-top: 0; }
+  .success-order { height: 133px; }
+  .crypto { height: 148px; }
+  .cancelled-order { height: 163px; background: #f3f3f3; }
+  input[type="checkbox"] { appearance: none; border: 1px solid #a5a5a5; border-radius: 1px; width: 15px; height: 15px; margin: 2px 0 0; background: white; vertical-align: top; }
+  input[type="checkbox"]:checked { appearance: auto; }
+  select { display: block; margin: 14px auto 0; width: 92px; height: 22px; padding-left: 5px; color: #555; background: white; border: 1px solid #c9c9c9; border-radius: 3px; font: inherit; }
+  .reason { margin-top: 8px; }
+  .reason-select { width: 100%; max-width: 142px; margin-top: 0; }
+  .partial select { margin-top: 14px; }
+  .partial .reason-select { margin-top: 0; }
+  .partial .choose { width: 65px; margin-top: 0; margin-bottom: 7px; color: red; }
+  .cancelled-order select { margin-top: 29px; }
+  .cancelled-order .reason-select { margin-top: 0; }
+  .copy { display: block; position: relative; width: 26px; height: 27px; margin: -1px auto 0; color: #292929; }
+  .copy::before, .copy::after { content: ""; position: absolute; border: 2px solid currentColor; width: 16px; height: 17px; border-radius: 3px; background: #fdfdfd; left: 0; top: 0; }
+  .copy::after { left: 6px; top: 6px; box-shadow: 0 0 0 1px #fff; }
+  td:nth-child(7) .copy { color: #666; }
+  .clipped { margin-top: -16px; }
+  .balance { margin-top: 14px; }
+  .coin { display: inline-block; border: 1px solid #111; border-radius: 50%; width: 13px; height: 13px; vertical-align: -1px; box-shadow: inset 1px 1px #666; }
+  .blacklist, .usdt, .rate { padding: 1px 4px; color: white; border-radius: 2px; white-space: nowrap; }
+  .blacklist { background: #ff6000; }
+  .usdt { background: #20c000; }
+  .rate { background: #8013de; }
+  .marks { display: flex; justify-content: center; gap: 1px; }
+  .marks i { width: 11px; height: 11px; background: #ff2200; }
+  .marks i:nth-child(2) { background: #2600ff; }
+  .marks i:nth-child(3) { background: #008900; }
+  .marks i:nth-child(4) { background: #9d1cea; }
+  .plus { color: #00cf1c; font-size: 13px; white-space: nowrap; }
+  .large { display: block; margin-top: -4px; font: 30px/33px Arial, sans-serif; }
+  .large.zero, .red { color: #ff2417; }
+  .purple { color: #a048ff; }
+  .magenta { color: #d900ff; }
+  .pink { color: #af0099; }
+  .amount-blue { color: #0065ff; }
+  .expired { color: #ff5400; }
+  .expiry-time { position: relative; display: table; margin-inline: auto; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .expiry-time::after { content: ""; position: absolute; inset: -2px -6px; border: 3px solid #ff2417; pointer-events: none; }
+  .requirements {
+    position: absolute;
+    z-index: 2;
+    top: min(calc(290px * var(--prototype-scale)), 28vh);
+    left: var(--note-left);
+    width: min(350px, calc(100% - var(--note-left) - 14px));
+    padding: 15px 17px;
+    background: #fff;
+    border: 1px solid #d4d4d4;
+    border-radius: 5px;
+    box-shadow: 0 3px 12px #0002;
+    font: 13px/1.65 Arial, "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+  .requirements h1 { margin: 0 0 10px; font-size: 16px; }
+  .requirements ul { margin: 0; padding-inline-start: 20px; }
+  .requirements li + li { margin-top: 4px; }
+  .requirements code { overflow-wrap: anywhere; }
+  .requirements p { margin: 10px 0 0; color: #555; }
+  .cancelled, .link { color: #2727ff; }
+  .link { text-decoration: underline; }
+  .receipt { margin-top: 15px; }
+  .receipt-payment { display: flex; justify-content: space-between; padding: 0 25px 0 34px; white-space: nowrap; }
+  .receipt-payment .receipt { margin-left: 0; }
+  .merchant, .service-note { margin-top: 29px; }
+  .notices { overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 1499px) { .prototype-layout { --prototype-scale: .8; } }
+  @media (max-width: 1199px) { .prototype-layout { --prototype-scale: .64; } }
+  @media (max-width: 999px) { .prototype-layout { --prototype-scale: .5; } }
+  @media (max-width: 799px) {
+    .prototype-layout { --prototype-scale: .4; --note-left: min(471px, calc(100% - 196px)); }
+    .requirements { padding: 9px 10px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="prototype-layout">
+<div class="admin">
+  <header class="top">
+    <span class="brand">群版本平台管理系统 v0.22</span>
+    <span class="tool">⌂</span><span class="tool green">▦</span><span class="tool violet">✎</span><span class="tool count">0</span><span class="toggle" aria-hidden="true"></span>
+    <span class="notices">提现催单:<b>0</b>　 优惠大厅待审核预警(0)　 异常用户列表:<b>0</b>　 挂起计时 29:59　 |　 您好，bulu ⌄</span>
+  </header>
+  <div class="search"><input aria-label="搜索菜单" placeholder="搜索菜单"></div>
+  <nav class="tabs" aria-label="页面标签"><span class="tab">首页</span><span class="tab active" aria-current="page">新充值记录<b>×</b></span><span class="reload" aria-hidden="true">⟳</span></nav>
+  <aside aria-label="后台菜单"><ul><li><span aria-hidden="true">»</span>线上充值</li><li><span aria-hidden="true">»</span>匹配充值限制记录</li><li><span aria-hidden="true">»</span>客服标签订单统计</li><li><span aria-hidden="true">»</span>匹配拉单数据</li><li><span aria-hidden="true">»</span>充值复审日志</li><li><span aria-hidden="true">»</span>充值复审记录</li><li><span aria-hidden="true">»</span>财务入帐</li><li><span aria-hidden="true">»</span>充值订单分流设置列表</li><li><span aria-hidden="true">»</span>风控扣款</li><li><span aria-hidden="true">»</span>匹配失败记录</li><li><span aria-hidden="true">»</span>未支付在线订单统计</li><li><span aria-hidden="true">»</span>活动送分</li><li><span aria-hidden="true">»</span>账户补偿</li><li><span aria-hidden="true">»</span>账户扣款</li><li><span aria-hidden="true">»</span>财务补偿列表</li><li class="menu-highlight"><span aria-hidden="true">»</span>新充值记录</li><li><span aria-hidden="true">»</span>充值设置</li><li><span aria-hidden="true">»</span>下级转账列表</li><li><span aria-hidden="true">»</span>充值查询</li><li><span aria-hidden="true">»</span>充值查询统计</li><li class="section"><span aria-hidden="true">▸</span>提现管理<b aria-hidden="true">›</b></li><li class="section"><span aria-hidden="true">▸</span>匹配交易管理<b aria-hidden="true">›</b></li><li class="section"><span aria-hidden="true">▸</span>三方平台管理<b aria-hidden="true">›</b></li><li class="section"><span aria-hidden="true">▸</span>自助补单<b aria-hidden="true">›</b></li><li class="section"><span aria-hidden="true">♟</span>活动管理new<b aria-hidden="true">›</b></li><li class="section"><span aria-hidden="true">▣</span>邀请好友<b aria-hidden="true">›</b></li><li class="section"><span aria-hidden="true">▣</span>合营代理管理<b aria-hidden="true">›</b></li></ul></aside>
+  <main aria-label="新充值记录">
+    <table>
+      <caption>新充值记录</caption>
+      <colgroup><col style="width: 36px"><col style="width: 58px"><col style="width: 113px"><col style="width: 134px"><col style="width: 74px"><col style="width: 99px"><col style="width: 127px"><col style="width: 95px"><col style="width: 36px"><col style="width: 80px"><col style="width: 155px"><col style="width: 207px"><col style="width: 55px"><col style="width: 57px"><col style="width: 235px"><col style="width: 83px"><col style="width: 88px"></colgroup>
+      <thead><tr><th scope="col"><span>选择</span></th><th scope="col"><span>记录编号</span></th><th scope="col"><span>订单编号</span></th><th scope="col"><span>会员信息</span></th><th scope="col"><span>充值渠道</span></th><th scope="col"><span>操作方</span></th><th scope="col"><span>金额</span></th><th scope="col"><span>推送记录</span></th><th scope="col"><span>备注</span></th><th scope="col"><span>编号</span></th><th scope="col"><span>订单状态</span></th><th scope="col"><span>收款信息</span></th><th scope="col"><span>补单凭证</span></th><th scope="col"><span>回单</span></th><th scope="col"><span>付款信息</span></th><th scope="col"><span>确认状态</span></th><th scope="col"><span>操作</span></th></tr></thead>
+      <tbody>
+        <tr class="partial">
+          <td></td>
+          <td></td>
+          <td><div class="clipped"><i class="copy" aria-hidden="true"></i>标记查询</div></td>
+          <td>杨卓夕<br>2026-03-29 20:29:35<div class="balance">100730.50 <i class="coin"></i></div><strong class="blacklist">黑名单标签</strong></td>
+          <td><div class="receipt">匹配1802回单<br>自动上分</div></td>
+          <td></td>
+          <td><select class="choose" aria-label="选择处理方式"><option>请选择</option></select><i class="copy" aria-hidden="true"></i></td>
+          <td>19:52:46<br>---<br>---</td>
+          <td></td>
+          <td></td>
+          <td><select aria-label="订单处理"><option>无</option></select><div class="reason">未回调原因:</div><select class="reason-select" aria-label="未回调原因"><option>无</option></select></td>
+          <td><div class="merchant">商家卡</div></td>
+          <td></td>
+          <td>查看补单<br>凭证</td>
+          <td></td>
+          <td></td>
+          <td>锁定订单 |<br>转邮箱模式<br><span class="pink">没到</span><br>充值明细<br>查看日志 |<br>添加存款人 |</td>
+        </tr>
+        <tr class="success-order">
+          <td><input type="checkbox" aria-label="选择订单 248179143"></td>
+          <td>248179143</td>
+          <td>17972294022633472440<i class="copy" aria-hidden="true"></i>标记查询</td>
+          <td>1576177<br>xiaoyunceshi/LV.0/0层<br>小云<br>2026-10-24 03:39:53<div class="balance">2400.00 <i class="coin"></i></div></td>
+          <td>财务审核到账</td>
+          <td>支付宝H5<br><span class="magenta">线上充值</span></td>
+          <td>【未】<strong class="plus">+100.00</strong><i class="copy" aria-hidden="true"></i></td>
+          <td><span class="purple">已推送</span><br>2026-12-14<br>14:23:22<br>2026-12-14<br>14:23:22<br>2026-12-14<br>14:24:17</td>
+          <td>--</td>
+          <td><span class="large zero">0</span></td>
+          <td><div class="status purple">充值成功</div><div>xiaoyun --</div><select aria-label="订单处理"><option>无</option></select><div class="reason">未回调原因:</div><select class="reason-select" aria-label="未回调原因"><option>无</option></select></td>
+          <td>玩家看不到设置通道时可见测试<div class="service-note">好地方逻辑埃斯库多<br>0.0000%</div></td>
+          <td></td>
+          <td>查看补单<br>凭证</td>
+          <td><div class="receipt-payment"><span></span><div>0/ /<br>支付宝/ 0</div></div></td>
+          <td><span class="purple">未确认</span><br>查看详情</td>
+          <td>充值记录<br>拉黑 |<br>查看日志 |<br>添加存款人 |</td>
+        </tr>
+        <tr class="crypto expired-order">
+          <td><input type="checkbox" aria-label="选择订单 248179142"></td>
+          <td>248179142</td>
+          <td>179715697319757733<i class="copy" aria-hidden="true"></i>标记查询</td>
+          <td>37138<br>astor0001/LV.0/1层<br>张萱<br>2026-04-01 23:54:07<span class="marks" aria-label="会员标签"><i></i><i></i><i></i><i></i></span><div class="balance">177665.82 <i class="coin"></i></div><strong class="blacklist">黑名单标签</strong></td>
+          <td>线下虚拟币充<br>值</td>
+          <td>客服<br>(service_300_6)<br><span class="magenta">线下充值</span></td>
+          <td><strong class="usdt">USDT-ERC20</strong><br><span class="amount-blue">150.838</span> USDT<br>汇率: <strong class="rate">6.64</strong><br>【<span class="red">标识会员</span>】<strong class="plus">+1,001.00</strong><i class="copy" aria-hidden="true"></i></td>
+          <td><span class="red">未推送</span><br>2026-12-13<br>18:16:13<br>---<br>---</td>
+          <td>--</td>
+          <td><span class="large">1111</span></td>
+          <td><div class="status expired">订单已过期</div><div class="expiry-time">过期时间: <time datetime="2026-12-13T18:21:13">2026-12-13 18:21:13</time></div><select aria-label="订单处理"><option>无</option></select><div class="reason">未回调原因:</div><select class="reason-select" aria-label="未回调原因"><option>无</option></select></td>
+          <td>虚拟币　 <span class="link">复制</span><br>0x59ece793CECcaB745d4kf05B4Dd200000001</td>
+          <td></td>
+          <td>查看补单<br>凭证</td>
+          <td><div class="receipt-payment"><div class="receipt">官方回单详情</div><div>0/ /<br>支付宝/ 0</div></div></td>
+          <td><span class="purple">未确认</span><br>查看详情</td>
+          <td>充值记录<br>充值明细<br>查看日志 |<br>添加存款人 |</td>
+        </tr>
+        <tr class="crypto expired-order">
+          <td><input type="checkbox" aria-label="选择订单 248179141"></td>
+          <td>248179141</td>
+          <td>179715439084649931<i class="copy" aria-hidden="true"></i>标记查询</td>
+          <td>37138<br>astor0001/LV.0/1层<br>张萱<br>2026-04-01 23:54:07<span class="marks" aria-label="会员标签"><i></i><i></i><i></i><i></i></span><div class="balance">177665.82 <i class="coin"></i></div><strong class="blacklist">黑名单标签</strong></td>
+          <td>线下虚拟币充<br>值</td>
+          <td>客服<br>(service_300_6)<br><span class="magenta">线下充值</span></td>
+          <td><strong class="usdt">USDT-ERC20</strong><br><span class="amount-blue">150.816</span> USDT<br>汇率: <strong class="rate">6.64</strong><br>【<span class="red">标识会员</span>】<strong class="plus">+1,001.00</strong><i class="copy" aria-hidden="true"></i></td>
+          <td><span class="red">未推送</span><br>2026-12-13<br>17:33:10<br>---<br>---</td>
+          <td>--</td>
+          <td><span class="large">1111</span></td>
+          <td><div class="status expired">订单已过期</div><div class="expiry-time">过期时间: <time datetime="2026-12-13T17:38:10">2026-12-13 17:38:10</time></div><select aria-label="订单处理"><option>无</option></select><div class="reason">未回调原因:</div><select class="reason-select" aria-label="未回调原因"><option>无</option></select></td>
+          <td>虚拟币　 <span class="link">复制</span><br>0x59ece793CECcaB745d4kf05B4Dd200000001</td>
+          <td></td>
+          <td>查看补单<br>凭证</td>
+          <td><div class="receipt-payment"><div class="receipt">官方回单详情</div><div>0/ /<br>支付宝/ 0</div></div></td>
+          <td><span class="purple">未确认</span><br>查看详情</td>
+          <td>充值记录<br>充值明细<br>查看日志 |<br>添加存款人 |</td>
+        </tr>
+        <tr class="crypto cancelled-order">
+          <td><input type="checkbox" aria-label="选择订单 248179140"></td>
+          <td>248179140</td>
+          <td>179715426781958500<i class="copy" aria-hidden="true"></i>标记查询</td>
+          <td>37138<br>astor0001/LV.0/1层<br>张萱<br>2026-04-01 23:54:07<span class="marks" aria-label="会员标签"><i></i><i></i><i></i><i></i></span><div class="balance">177665.82 <i class="coin"></i></div><strong class="blacklist">黑名单标签</strong></td>
+          <td>线下虚拟币充<br>值</td>
+          <td>客服<br>(service_300_6)<br><span class="magenta">线下充值</span></td>
+          <td><strong class="usdt">USDT-ERC20</strong><br><span class="amount-blue">150.868</span> USDT<br>汇率: <strong class="rate">6.64</strong><br>【<span class="red">标识会员</span>】<strong class="plus">+1,001.00</strong><i class="copy" aria-hidden="true"></i></td>
+          <td><span class="purple">已推送</span><br>2026-12-13<br>17:31:07<br>2026-12-13<br>17:32:47<br>2026-12-13<br>17:33:04</td>
+          <td>--</td>
+          <td><span class="large">1111</span></td>
+          <td><div class="status cancelled">订单已取消</div><div>-- --</div><div>取消耗时:2分钟</div><select aria-label="订单处理"><option>无</option></select><div class="reason">未回调原因:</div><select class="reason-select" aria-label="未回调原因"><option>无</option></select></td>
+          <td>虚拟币　 <span class="link">复制</span><br>0x59ece793CECcaB745d4kf05B4Dd200000001</td>
+          <td></td>
+          <td>查看补单<br>凭证</td>
+          <td><div class="receipt-payment"><div class="receipt">官方回单详情</div><div>0/ /<br>支付宝/ 0</div></div></td>
+          <td><span class="purple">未确认</span><br>查看详情</td>
+          <td>充值记录<br>充值明细<br>查看日志 |<br>添加存款人 |</td>
+        </tr>
+        <tr class="crypto expired-order">
+          <td><input type="checkbox" aria-label="选择订单 248179139"></td>
+          <td>248179139</td>
+          <td>179715316387773213<i class="copy" aria-hidden="true"></i>标记查询</td>
+          <td>37138<br>astor0001/LV.0/1层<br>张萱<br>2026-04-01 23:54:07<span class="marks" aria-label="会员标签"><i></i><i></i><i></i><i></i></span><div class="balance">177665.82 <i class="coin"></i></div><strong class="blacklist">黑名单标签</strong></td>
+          <td>线下虚拟币充<br>值</td>
+          <td>客服<br>(service_300_6)<br><span class="magenta">线下充值</span></td>
+          <td><strong class="usdt">USDT-ERC20</strong><br><span class="amount-blue">150.871</span> USDT<br>汇率: <strong class="rate">6.64</strong><br>【<span class="red">标识会员</span>】<strong class="plus">+1,001.00</strong><i class="copy" aria-hidden="true"></i></td>
+          <td><span class="red">未推送</span><br>2026-12-13<br>17:12:43<br>---<br>---</td>
+          <td>--</td>
+          <td><span class="large">1111</span></td>
+          <td><div class="status expired">订单已过期</div><div class="expiry-time">过期时间: <time datetime="2026-12-13T17:17:43">2026-12-13 17:17:43</time></div><select aria-label="订单处理"><option>无</option></select><div class="reason">未回调原因:</div><select class="reason-select" aria-label="未回调原因"><option>无</option></select></td>
+          <td>虚拟币　 <span class="link">复制</span><br>0x59ece793CECcaB745d4kf05B4Dd200000001</td>
+          <td></td>
+          <td>查看补单<br>凭证</td>
+          <td><div class="receipt-payment"><div class="receipt">官方回单详情</div><div>0/ /<br>支付宝/ 0</div></div></td>
+          <td><span class="purple">未确认</span><br>查看详情</td>
+          <td>充值记录<br>充值明细<br>查看日志 |<br>添加存款人 |</td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+  <div class="sidebar-thumb" aria-hidden="true"></div>
+  <div class="table-thumb" aria-hidden="true"></div>
+</div>
+<section class="requirements" aria-labelledby="requirements-title">
+  <h1 id="requirements-title">需求说明</h1>
+  <ul>
+    <li>入口为后台「充值管理 → 新充值记录」，在列表的充值状态列展示。</li>
+    <li>订单状态为「订单已过期」时，将状态正下方的占位内容替换为「过期时间」及该笔订单的过期时间。时间精确到秒，格式为 <code>YYYY-MM-DD HH:mm:ss</code>，示例为 <time datetime="2026-12-13T18:21:13">2026-12-13 18:21:13</time>。</li>
+    <li>过期时间取该笔订单记录的过期时间。充值成功、订单已取消等其他状态继续按原样展示。</li>
+  </ul>
+  <p>红框用于标注菜单入口和本次新增的字段，线上页面沿用截图中的状态列样式。原型中的过期时间为示例数据。</p>
+</section>
+</div>
+</body>
+</html>
