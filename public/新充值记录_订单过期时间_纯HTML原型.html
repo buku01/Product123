@@ -45,12 +45,11 @@
   main { min-height: 0; overflow: hidden; padding: 0 29px 0 15px; background: linear-gradient(to left, #f6f6f6 0 13px, #fff 13px); }
   .table-thumb { position: absolute; right: 2px; top: 39.75%; bottom: 7.8%; width: 8px; border-radius: 5px; background: #c3c3c3; pointer-events: none; }
   table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 1732px; background: #fdfdfd; font-size: 9px; line-height: 15px; text-align: center; }
-  thead { height: 0; }
-  th { height: 0; padding: 0; border: 0; }
-  th span, caption { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+  th { height: 90px; padding: 6px 4px; border: 1px solid #d9d9d9; background: #fafafa; vertical-align: bottom; font-size: 10px; line-height: 15px; }
+  caption { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+  .expiry-heading { display: inline-block; padding: 0 3px; outline: 2px solid #ff2417; outline-offset: -1px; }
+  .sort-indicators { color: #bcbcbc; font-size: 13px; }
   td { border: 1px solid #d9d9d9; padding: 6px 4px 0; vertical-align: top; overflow-wrap: anywhere; }
-  .partial { height: 110px; }
-  .partial td { border-top: 0; padding-top: 0; }
   .success-order { height: 133px; }
   .crypto { height: 148px; }
   .cancelled-order { height: 163px; background: #f3f3f3; }
@@ -59,16 +58,12 @@
   select { display: block; margin: 14px auto 0; width: 92px; height: 22px; padding-left: 5px; color: #555; background: white; border: 1px solid #c9c9c9; border-radius: 3px; font: inherit; }
   .reason { margin-top: 8px; }
   .reason-select { width: 100%; max-width: 142px; margin-top: 0; }
-  .partial select { margin-top: 14px; }
-  .partial .reason-select { margin-top: 0; }
-  .partial .choose { width: 65px; margin-top: 0; margin-bottom: 7px; color: red; }
   .cancelled-order select { margin-top: 29px; }
   .cancelled-order .reason-select { margin-top: 0; }
   .copy { display: block; position: relative; width: 26px; height: 27px; margin: -1px auto 0; color: #292929; }
   .copy::before, .copy::after { content: ""; position: absolute; border: 2px solid currentColor; width: 16px; height: 17px; border-radius: 3px; background: #fdfdfd; left: 0; top: 0; }
   .copy::after { left: 6px; top: 6px; box-shadow: 0 0 0 1px #fff; }
   td:nth-child(7) .copy { color: #666; }
-  .clipped { margin-top: -16px; }
   .balance { margin-top: 14px; }
   .coin { display: inline-block; border: 1px solid #111; border-radius: 50%; width: 13px; height: 13px; vertical-align: -1px; box-shadow: inset 1px 1px #666; }
   .blacklist, .usdt, .rate { padding: 1px 4px; color: white; border-radius: 2px; white-space: nowrap; }
@@ -88,8 +83,9 @@
   .pink { color: #af0099; }
   .amount-blue { color: #0065ff; }
   .expired { color: #ff5400; }
-  .expiry-time { position: relative; display: table; margin-inline: auto; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .expiry-time::after { content: ""; position: absolute; inset: -2px -6px; border: 3px solid #ff2417; pointer-events: none; }
+  .expiry-time { position: relative; width: max-content; margin: 5px auto 0; padding: 2px 4px; white-space: nowrap; font-weight: 700; line-height: 13px; font-variant-numeric: tabular-nums; }
+  .expiry-time time { display: block; }
+  .expiry-time::after { content: ""; position: absolute; inset: 0; border: 2px solid #ff2417; pointer-events: none; }
   .requirements {
     position: absolute;
     z-index: 2;
@@ -139,27 +135,28 @@
     <table>
       <caption>新充值记录</caption>
       <colgroup><col style="width: 36px"><col style="width: 58px"><col style="width: 113px"><col style="width: 134px"><col style="width: 74px"><col style="width: 99px"><col style="width: 127px"><col style="width: 95px"><col style="width: 36px"><col style="width: 80px"><col style="width: 155px"><col style="width: 207px"><col style="width: 55px"><col style="width: 57px"><col style="width: 235px"><col style="width: 83px"><col style="width: 88px"></colgroup>
-      <thead><tr><th scope="col"><span>选择</span></th><th scope="col"><span>记录编号</span></th><th scope="col"><span>订单编号</span></th><th scope="col"><span>会员信息</span></th><th scope="col"><span>充值渠道</span></th><th scope="col"><span>操作方</span></th><th scope="col"><span>金额</span></th><th scope="col"><span>推送记录</span></th><th scope="col"><span>备注</span></th><th scope="col"><span>编号</span></th><th scope="col"><span>订单状态</span></th><th scope="col"><span>收款信息</span></th><th scope="col"><span>补单凭证</span></th><th scope="col"><span>回单</span></th><th scope="col"><span>付款信息</span></th><th scope="col"><span>确认状态</span></th><th scope="col"><span>操作</span></th></tr></thead>
-      <tbody>
-        <tr class="partial">
-          <td></td>
-          <td></td>
-          <td><div class="clipped"><i class="copy" aria-hidden="true"></i>标记查询</div></td>
-          <td>杨卓夕<br>2026-03-29 20:29:35<div class="balance">100730.50 <i class="coin"></i></div><strong class="blacklist">黑名单标签</strong></td>
-          <td><div class="receipt">匹配1802回单<br>自动上分</div></td>
-          <td></td>
-          <td><select class="choose" aria-label="选择处理方式"><option>请选择</option></select><i class="copy" aria-hidden="true"></i></td>
-          <td>19:52:46<br>---<br>---</td>
-          <td></td>
-          <td></td>
-          <td><select aria-label="订单处理"><option>无</option></select><div class="reason">未回调原因:</div><select class="reason-select" aria-label="未回调原因"><option>无</option></select></td>
-          <td><div class="merchant">商家卡</div></td>
-          <td></td>
-          <td>查看补单<br>凭证</td>
-          <td></td>
-          <td></td>
-          <td>锁定订单 |<br>转邮箱模式<br><span class="pink">没到</span><br>充值明细<br>查看日志 |<br>添加存款人 |</td>
+      <thead>
+        <tr>
+          <th scope="col"><input type="checkbox" aria-label="选择全部订单"></th>
+          <th scope="col">ID</th>
+          <th scope="col">订单号 ⓘ</th>
+          <th scope="col">UID/用户名/层级/姓名/注册/余额</th>
+          <th scope="col">充值渠道</th>
+          <th scope="col">入款方式</th>
+          <th scope="col">充值金额/账号</th>
+          <th scope="col">转账推送/创建时间<br>/推送时间/到账<br>(操作)时间<br><span class="expiry-heading">/过期时间</span><br><span class="sort-indicators" aria-hidden="true">⬆⬇</span></th>
+          <th scope="col">指定人</th>
+          <th scope="col">匹配交易次数</th>
+          <th scope="col">充值状态<br>/审核人<br>/复审状态</th>
+          <th scope="col">收款账户</th>
+          <th scope="col">是否商家卡</th>
+          <th scope="col">凭证</th>
+          <th scope="col">关联提现订单号<br>UID/提现姓名/类型/提现金额</th>
+          <th scope="col">关联提现结果</th>
+          <th scope="col">管理</th>
         </tr>
+      </thead>
+      <tbody>
         <tr class="success-order">
           <td><input type="checkbox" aria-label="选择订单 248179143"></td>
           <td>248179143</td>
@@ -187,10 +184,10 @@
           <td>线下虚拟币充<br>值</td>
           <td>客服<br>(service_300_6)<br><span class="magenta">线下充值</span></td>
           <td><strong class="usdt">USDT-ERC20</strong><br><span class="amount-blue">150.838</span> USDT<br>汇率: <strong class="rate">6.64</strong><br>【<span class="red">标识会员</span>】<strong class="plus">+1,001.00</strong><i class="copy" aria-hidden="true"></i></td>
-          <td><span class="red">未推送</span><br>2026-12-13<br>18:16:13<br>---<br>---</td>
+          <td><span class="red">未推送</span><br>2026-12-13<br>18:16:13<br>---<br>---<div class="expiry-time">过期时间<time datetime="2026-12-13T18:21:13">2026-12-13 18:21:13</time></div></td>
           <td>--</td>
           <td><span class="large">1111</span></td>
-          <td><div class="status expired">订单已过期</div><div class="expiry-time">过期时间: <time datetime="2026-12-13T18:21:13">2026-12-13 18:21:13</time></div><select aria-label="订单处理"><option>无</option></select><div class="reason">未回调原因:</div><select class="reason-select" aria-label="未回调原因"><option>无</option></select></td>
+          <td><div class="status expired">订单已过期</div><div>-- --</div><select aria-label="订单处理"><option>无</option></select><div class="reason">未回调原因:</div><select class="reason-select" aria-label="未回调原因"><option>无</option></select></td>
           <td>虚拟币　 <span class="link">复制</span><br>0x59ece793CECcaB745d4kf05B4Dd200000001</td>
           <td></td>
           <td>查看补单<br>凭证</td>
@@ -206,10 +203,10 @@
           <td>线下虚拟币充<br>值</td>
           <td>客服<br>(service_300_6)<br><span class="magenta">线下充值</span></td>
           <td><strong class="usdt">USDT-ERC20</strong><br><span class="amount-blue">150.816</span> USDT<br>汇率: <strong class="rate">6.64</strong><br>【<span class="red">标识会员</span>】<strong class="plus">+1,001.00</strong><i class="copy" aria-hidden="true"></i></td>
-          <td><span class="red">未推送</span><br>2026-12-13<br>17:33:10<br>---<br>---</td>
+          <td><span class="red">未推送</span><br>2026-12-13<br>17:33:10<br>---<br>---<div class="expiry-time">过期时间<time datetime="2026-12-13T17:38:10">2026-12-13 17:38:10</time></div></td>
           <td>--</td>
           <td><span class="large">1111</span></td>
-          <td><div class="status expired">订单已过期</div><div class="expiry-time">过期时间: <time datetime="2026-12-13T17:38:10">2026-12-13 17:38:10</time></div><select aria-label="订单处理"><option>无</option></select><div class="reason">未回调原因:</div><select class="reason-select" aria-label="未回调原因"><option>无</option></select></td>
+          <td><div class="status expired">订单已过期</div><div>-- --</div><select aria-label="订单处理"><option>无</option></select><div class="reason">未回调原因:</div><select class="reason-select" aria-label="未回调原因"><option>无</option></select></td>
           <td>虚拟币　 <span class="link">复制</span><br>0x59ece793CECcaB745d4kf05B4Dd200000001</td>
           <td></td>
           <td>查看补单<br>凭证</td>
@@ -244,10 +241,10 @@
           <td>线下虚拟币充<br>值</td>
           <td>客服<br>(service_300_6)<br><span class="magenta">线下充值</span></td>
           <td><strong class="usdt">USDT-ERC20</strong><br><span class="amount-blue">150.871</span> USDT<br>汇率: <strong class="rate">6.64</strong><br>【<span class="red">标识会员</span>】<strong class="plus">+1,001.00</strong><i class="copy" aria-hidden="true"></i></td>
-          <td><span class="red">未推送</span><br>2026-12-13<br>17:12:43<br>---<br>---</td>
+          <td><span class="red">未推送</span><br>2026-12-13<br>17:12:43<br>---<br>---<div class="expiry-time">过期时间<time datetime="2026-12-13T17:17:43">2026-12-13 17:17:43</time></div></td>
           <td>--</td>
           <td><span class="large">1111</span></td>
-          <td><div class="status expired">订单已过期</div><div class="expiry-time">过期时间: <time datetime="2026-12-13T17:17:43">2026-12-13 17:17:43</time></div><select aria-label="订单处理"><option>无</option></select><div class="reason">未回调原因:</div><select class="reason-select" aria-label="未回调原因"><option>无</option></select></td>
+          <td><div class="status expired">订单已过期</div><div>-- --</div><select aria-label="订单处理"><option>无</option></select><div class="reason">未回调原因:</div><select class="reason-select" aria-label="未回调原因"><option>无</option></select></td>
           <td>虚拟币　 <span class="link">复制</span><br>0x59ece793CECcaB745d4kf05B4Dd200000001</td>
           <td></td>
           <td>查看补单<br>凭证</td>
@@ -264,11 +261,11 @@
 <section class="requirements" aria-labelledby="requirements-title">
   <h1 id="requirements-title">需求说明</h1>
   <ul>
-    <li>入口为后台「充值管理 → 新充值记录」，在列表的充值状态列展示。</li>
-    <li>订单状态为「订单已过期」时，将状态正下方的占位内容替换为「过期时间」及该笔订单的过期时间。时间精确到秒，格式为 <code>YYYY-MM-DD HH:mm:ss</code>，示例为 <time datetime="2026-12-13T18:21:13">2026-12-13 18:21:13</time>。</li>
-    <li>过期时间取该笔订单记录的过期时间。充值成功、订单已取消等其他状态继续按原样展示。</li>
+    <li>后台「充值管理 → 新充值记录」列表中，在「转账推送/创建时间/推送时间/到账(操作)时间」列的表头末尾追加「/过期时间」。</li>
+    <li>当充值状态为「订单已过期」时，在该订单原有时间信息的末尾追加过期时间，取订单记录的过期时间，格式为 <code>YYYY-MM-DD HH:mm:ss</code>。</li>
+    <li>充值状态列保留原有展示。其他状态的订单继续显示原有时间信息。</li>
   </ul>
-  <p>红框用于标注菜单入口和本次新增的字段，线上页面沿用截图中的状态列样式。原型中的过期时间为示例数据。</p>
+  <p>红框标注菜单入口、新增表头文字和过期时间。原型中的过期时间为示例数据。</p>
 </section>
 </div>
 </body>
