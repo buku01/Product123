@@ -194,14 +194,13 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 <h2>用户点客服后，谁来接待？</h2>
 <ol class="flow">
 <li><strong>在 App 客服页点击「充值/提现客服」</strong><p>打开客服列表时只展示选项。用户点选「充值/提现客服」、发起聊天时才判断该次分流。</p></li>
-<li><strong>先查是否发起过充提</strong><p>规则已启用且用户已登录时，历史从未发起充值且从未发起提现的用户走新用户场景。发起过任一笔订单的用户继续判断四种在途订单情况。</p></li>
-<li><strong>由起聊选接待分组</strong><p>新用户直接使用该场景配置的接待分组。其他客服分类沿用现有分流。</p></li>
+<li><strong>按在途订单判断场景</strong><p>规则已启用且用户已登录时，根据咨询时的在途充值和提现订单判断对应场景。</p></li>
+<li><strong>由起聊选接待分组</strong><p>起聊按命中场景的配置分配客服。其他客服分类沿用现有分流。</p></li>
 </ol>
 </section>
 <section class="card">
-<h2>五种分流场景</h2>
+<h2>四种在途订单场景</h2>
 <div class="scroll"><table class="routing-table case-table"><thead><tr><th scope="col">场景</th><th scope="col">接待规则</th><th scope="col">示例分组</th></tr></thead><tbody>
-<tr><th scope="row">新用户</th><td>从未发起充值且从未发起提现，优先使用该行配置，可选自营、远程或在线问题客服</td><td>自营客服</td></tr>
 <tr><th scope="row">无充提订单</th><td>直接走该行配置</td><td>自营客服</td></tr>
 <tr><th scope="row">仅有提现订单（在途）</th><td>直接走该行配置</td><td>自营客服</td></tr>
 <tr><th scope="row">仅有充值订单（在途）</th><td>线上渠道、充值金额与用户层级须同时符合</td><td>远程客服</td></tr>
@@ -264,14 +263,6 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 <p class="hint">用户点击「充值/提现客服」进入聊天时，由起聊分配客服。总开关关闭时，跳过整套规则，走原有客服分流。总开关开启后，可单独启用任一场景。</p></div>
 </section>
 <section class="form-row">
-<h3 class="row-label">新用户：</h3>
-<div class="row-controls"><div class="scene-toolbar">
-<button type="button" name="newUserEnabled" class="config-switch" role="switch" aria-checked="false" aria-label="新用户场景开关"><span aria-hidden="true">关闭</span></button>
-<select name="newUserRoute" aria-label="新用户接待分组"></select>
-</div>
-<p class="hint">历史从未发起充值且从未发起提现(成不成功都算)，优先使用此场景的接待分组。</p></div>
-</section>
-<section class="form-row">
 <h3 class="row-label">无充提订单(在途)：</h3>
 <div class="row-controls scene-toolbar"><button type="button" name="noneEnabled" class="config-switch" role="switch" aria-checked="false" aria-label="无充提订单场景开关"><span aria-hidden="true">关闭</span></button><select name="noneRoute" aria-label="无充提订单(在途)接待分组"></select></div>
 </section>
@@ -316,9 +307,8 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 </ul>
 <div class="scroll">
 <table class="frontend-steps">
-<thead><tr><th scope="col">用户或订单情况</th><th scope="col">接待规则</th></tr></thead>
+<thead><tr><th scope="col">在途订单情况</th><th scope="col">接待规则</th></tr></thead>
 <tbody>
-<tr><td>新用户</td><td>历史从未发起充值且从未发起提现时，优先使用此场景的配置。可选自营客服、远程客服或在线问题客服。成功、失败、取消和在途订单都算已发起。任一项曾发起过，继续按下列四种在途订单场景判断。</td></tr>
 <tr><td>无充提订单</td><td>使用该场景配置的接待分组。</td></tr>
 <tr><td>仅有提现订单</td><td>使用该场景配置的接待分组。</td></tr>
 <tr><td>仅有充值订单</td><td>同一笔在途充值须同时满足线上、已选渠道和金额范围，且用户层级符合。命中后走该场景配置的分组。</td></tr>
@@ -330,8 +320,8 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 <section class="requirement-block">
 <h3>平台后端与起聊</h3>
 <ul>
-<li><b>平台后端</b> 接到发起会话请求后，从登录态识别用户，先查是否发起过充值或提现，所有已创建的订单均计入。继续判断在途订单场景时，读取在途订单状态、服务端时间、渠道 ID、订单人民币账务金额和用户层级。</li>
-<li><b>起聊</b> 按已匹配的场景选择接待分组。新用户场景可返回在线问题客服。仅有在途充值或充提均在途的条件未命中时，沿用现有分流并排除新增远程充提分组。</li>
+<li><b>平台后端</b> 接到发起会话请求后，从登录态识别用户，读取在途订单状态、服务端时间、渠道 ID、订单人民币账务金额和用户层级。</li>
+<li><b>起聊</b> 按已匹配的场景选择接待分组。仅有在途充值或充提均在途的条件未命中时，沿用现有分流并排除新增远程充提分组。</li>
 <li><b>游客、其他客服类型、功能关闭</b> 仍走现有起聊分流。已分配的会话沿用当前续接机制。</li>
 </ul>
 </section>
@@ -353,14 +343,10 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 <h2>模拟用户和订单</h2><p class="hint">设置模拟订单后，在客服页点击对应入口进入聊天。试算使用已保存配置。</p>
 <form class="scenario" id="scenario">
 <label><span>示例场景</span><select id="preset">
-<option value="none">无充提订单</option><option value="newUser">新用户 · 从未发起充提</option><option value="withdrawal">仅有在途提现</option><option value="deposit">仅有在途充值 · 条件命中</option><option value="both">充提均在途 · 提现已满时长</option><option value="early">充提均在途 · 提现未满时长</option><option value="wrong">仅有在途充值 · 渠道未命中</option><option value="finished">有已结束的订单</option><option value="guest">未登录用户咨询</option><option value="unavailable">订单或用户层级查询失败</option>
+<option value="none">无充提订单</option><option value="withdrawal">仅有在途提现</option><option value="deposit">仅有在途充值 · 条件命中</option><option value="both">充提均在途 · 提现已满时长</option><option value="early">充提均在途 · 提现未满时长</option><option value="wrong">仅有在途充值 · 渠道未命中</option><option value="finished">有已结束的订单</option><option value="guest">未登录用户咨询</option><option value="unavailable">订单或用户层级查询失败</option>
 </select></label>
 <label><span>入口</span><select name="source" id="scenario-entry"></select></label>
 <label><span>用户身份</span><select name="identity"></select></label>
-<div class="grid">
-<label><span>曾发起充值（含未成功）</span><select name="initiatedDeposit"><option value="yes">有</option><option value="no">无</option></select></label>
-<label><span>曾发起提现（含未成功）</span><select name="initiatedWithdrawal"><option value="yes">有</option><option value="no">无</option></select></label>
-</div>
 <div class="grid">
 <label><span>充值订单状态</span><select name="depositStatus"><option value="none">无</option><option value="pending">在途</option><option value="finished">已结束</option></select></label>
 <label><span>提现订单状态</span><select name="withdrawalStatus"><option value="none">无</option><option value="pending">在途</option><option value="finished">已结束</option></select></label>
@@ -480,13 +466,12 @@ const channelGroups = [
 const channels = channelGroups.flatMap(([,items]) => items);
 const levels = [['normal','VIP0'], ['vip1','VIP 1'], ['vip2','VIP 2'], ['vip3','VIP 3']];
 const routes = [['self','自营客服'],['remote','远程客服']];
-const newUserRoutes = [...routes,['online-question','在线问题客服']];
 const conditionalCases = [['deposit','仅有充值订单（在途）'],['both','有充提订单（在途）']];
-const sceneKeys = ['newUser','none','withdrawal','deposit','both'];
+const sceneKeys = ['none','withdrawal','deposit','both'];
 const storageKey = 'payment-support-routing-prototype-v2';
 const defaults = {
   enabled:false, scenesEnabled:Object.fromEntries(sceneKeys.map(key => [key,false])),
-  newUserRoute:'self', noneRoute:'self', withdrawalRoute:'self',
+  noneRoute:'self', withdrawalRoute:'self',
   deposit:{route:'remote', channels:['cg-online','eg-online'], amountMin:0, amountMax:1000, levelMin:'', levelMax:''},
   both:{route:'remote', channels:['cg-online','eg-online'], amountMin:0, amountMax:1000, levelMin:'', levelMax:'', withdrawalMinutes:15}
 };
@@ -652,7 +637,6 @@ function validateConfig(config) {
   if (!config.scenesEnabled || sceneKeys.some(key => typeof config.scenesEnabled[key] !== 'boolean')) {
     return '场景开关配置有误。';
   }
-  if (!newUserRoutes.some(([id]) => id === config.newUserRoute)) return '请选择新用户接待分组。';
   const validRoute = value => routes.some(([id]) => value === id);
   if (![config.noneRoute,config.withdrawalRoute].every(validRoute)) return '请选择接待分组。';
   for (const [key,title] of conditionalCases) {
@@ -682,12 +666,12 @@ function validateConfig(config) {
 function loadConfig() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved?.config && !Object.hasOwn(saved.config,'scenesEnabled')) {
+    if (saved?.config) {
+      const {enabled,scenesEnabled,noneRoute,withdrawalRoute,deposit,both} = saved.config;
       saved.config = {
-        enabled:saved.config.enabled,
-        scenesEnabled:Object.fromEntries(sceneKeys.map(key => [key,true])),
-        newUserRoute:defaults.newUserRoute,
-        ...saved.config
+        enabled,
+        scenesEnabled:Object.fromEntries(sceneKeys.map(key => [key,scenesEnabled?.[key] ?? !scenesEnabled])),
+        noneRoute,withdrawalRoute,deposit,both
       };
     }
     if (saved && !validateConfig(saved.config)) {
@@ -719,7 +703,6 @@ function readConfig() {
   const config = {
     enabled:switchIsOn(controls.enabled),
     scenesEnabled:Object.fromEntries(sceneKeys.map(key => [key,switchIsOn(controls[key+'Enabled'])])),
-    newUserRoute:fields.get('newUserRoute'),
     noneRoute:fields.get('noneRoute'),withdrawalRoute:fields.get('withdrawalRoute')
   };
   for (const [key] of conditionalCases) {
@@ -738,7 +721,6 @@ function syncConfigForm() {
   const config = saved.config;
   setConfigSwitch(controls.enabled,config.enabled);
   for (const key of sceneKeys) setConfigSwitch(controls[key+'Enabled'],config.scenesEnabled[key]);
-  controls.newUserRoute.value = config.newUserRoute;
   controls.noneRoute.value = config.noneRoute;
   controls.withdrawalRoute.value = config.withdrawalRoute;
   controls.withdrawalMinutes.value = config.both.withdrawalMinutes ?? '';
@@ -794,12 +776,8 @@ configForm.addEventListener('submit', event => {
   loadScenario();
 });
 
-function buildPaymentRouting(config, userLevel, deposits, withdrawals, history) {
+function buildPaymentRouting(config, userLevel, deposits, withdrawals) {
   if (!config.enabled) return;
-  if (history?.hasInitiatedDeposit === false && history.hasInitiatedWithdrawal === false
-    && !deposits.length && !withdrawals.length) {
-    return config.scenesEnabled.newUser ? {scenario:'newUser'} : {disabled:true};
-  }
   const inFlightDeposits = deposits.filter(order => order.status === 'pending');
   const inFlightWithdrawals = withdrawals.filter(order => order.status === 'pending');
   const scenario = inFlightDeposits.length
@@ -824,8 +802,7 @@ function decideRoute(config, flags) {
   if (!flags) return ['现有起聊分流','本次咨询按原有规则选择客服。'];
   if (flags.disabled) return ['现有起聊分流','对应场景未启用，按原有规则选择客服。'];
   if (flags.routingDataUnavailable) return ['自营客服','订单或所需用户层级查询失败，起聊接入自营兜底。'];
-  const labels = Object.fromEntries(newUserRoutes);
-  if (flags.scenario === 'newUser') return [labels[config.newUserRoute],'历史从未发起充值且从未发起提现，按新用户场景接待。'];
+  const labels = Object.fromEntries(routes);
   if (flags.scenario === 'none') return [labels[config.noneRoute],'无在途充提订单，按该场景配置接待。'];
   if (flags.scenario === 'withdrawal') return [labels[config.withdrawalRoute],'仅有在途提现订单，按该场景配置接待。'];
   if (!flags.isOnlineDepositMatch) return ['现有起聊分流','充值条件未命中，排除新增远程充提分组。'];
@@ -849,20 +826,16 @@ function openTrialChat(serviceType,trigger) {
     const withdrawals = scenario.withdrawalStatus.value === 'none' ? [] : [{
       status:scenario.withdrawalStatus.value, age:scenario.withdrawalAge.valueAsNumber
     }];
-    const history = {
-      hasInitiatedDeposit:scenario.initiatedDeposit.value === 'yes',
-      hasInitiatedWithdrawal:scenario.initiatedWithdrawal.value === 'yes'
-    };
     paymentRouting = $('preset').value === 'unavailable'
       ? {routingDataUnavailable:true}
-      : buildPaymentRouting(config,scenario.identity.value,deposits,withdrawals,history);
+      : buildPaymentRouting(config,scenario.identity.value,deposits,withdrawals);
     if (paymentRouting?.scenario === 'deposit' || paymentRouting?.scenario === 'both') {
       if (!scenarioForm.reportValidity()) return;
     }
     if (paymentRouting && !paymentRouting.disabled) payload.paymentRouting = paymentRouting;
   }
   const [route,reason] = decideRoute(config,paymentRouting);
-  const showOtherChat = serviceType === 'other' || route === '在线问题客服';
+  const showOtherChat = serviceType === 'other';
   activeTrialTrigger = trigger;
   $('route').textContent = route;
   $('reason').textContent = reason;
@@ -911,11 +884,11 @@ function loadScenario() {
   const preset = $('preset').value;
   const rule = ['both','early'].includes(preset) ? config.both : config.deposit;
   const withdrawalMinutes = config.both.withdrawalMinutes ?? defaults.both.withdrawalMinutes;
-  const base = {source:'chat', identity:rule.levelMin || 'normal',initiatedDeposit:'yes',initiatedWithdrawal:'no',
+  const base = {source:'chat', identity:rule.levelMin || 'normal',
     channel:rule.channels[0] || channels[0][0], amount:rule.amountMax ?? defaults.deposit.amountMax, depositStatus:'none',
     withdrawalStatus:'none', withdrawalAge:withdrawalMinutes};
   const examples = {
-    none:{}, newUser:{initiatedDeposit:'no',initiatedWithdrawal:'no'},
+    none:{},
     withdrawal:{withdrawalStatus:'pending'}, deposit:{depositStatus:'pending'},
     both:{depositStatus:'pending',withdrawalStatus:'pending'},
     early:{depositStatus:'pending',withdrawalStatus:'pending',withdrawalAge:Math.max(0,withdrawalMinutes-1)},
@@ -999,7 +972,6 @@ renderConditionalConfig();
 renderChannelDialog();
 renderEntries();
 addOptions(controls.noneRoute,routes);
-addOptions(controls.newUserRoute,newUserRoutes);
 addOptions(controls.withdrawalRoute,routes);
 addOptions(scenario.source,entries.map(({id,group,sourceLabel}) => [id,sourceLabel || group]));
 addOptions(scenario.identity,[...levels,['guest','未登录']]);
