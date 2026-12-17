@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>原生 APP 弹窗跳转 · 交互原型</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --sidebar: 141px;
+      --blue: #159df6;
+      --link: #1686bd;
+      --line: #ddd;
+      --error: #b42318;
+      font: 10px/1.45 Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #333;
+      background: #fff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    :is(button, input, select, textarea):focus-visible { outline: 1px solid #168ce0; outline-offset: 1px; }
+    [hidden] { display: none !important; }
+    .topbar {
+      height: 36px; display: flex; align-items: center; gap: 4px; padding: 0 14px;
+      background: linear-gradient(103deg, #00bdeb, #8bcdec 34%, #88cbe6 68%, #208ff6);
+      color: white; white-space: nowrap;
+    }
+    .brand { margin-right: 11px; font-size: 13px; }
+    .shortcut {
+      display: grid; place-items: center; width: 24px; height: 20px; font-weight: 700;
+      border-radius: 1px; background: #f07905; box-shadow: inset 0 0 0 1px #0002;
+    }
+    .shortcut.grid { background: #72ad2a; }
+    .shortcut.write { background: #a36ab5; }
+    .shortcut.count { width: 22px; background: #fff; color: #ed5353; }
+    .status-switch { width: 36px; height: 18px; margin-left: 11px; border-radius: 12px; background: #44c829; }
+    .status-switch::after { content: ""; float: right; width: 17px; height: 17px; border-radius: 50%; background: #38c9ef; }
+    .session { margin-left: auto; display: flex; gap: 11px; align-items: center; font: 700 9px/1 Arial, sans-serif; }
+    .session b { color: #ed4343; }
+    .sidebar {
+      position: absolute; top: 36px; left: 0; bottom: 0; width: var(--sidebar);
+      border-right: 1px solid #d6d6d6; background: #fff; box-shadow: 1px 0 2px #0001;
+    }
+    .search { height: 34px; border-bottom: 1px solid #ddd; padding: 5px; background: #f2f2f2; }
+    .search span { display: block; height: 23px; border: 1px solid #c8c8c8; background: white; color: #777; padding: 3px 5px; }
+    .side-menu { overflow-y: scroll; scrollbar-color: #c6c6c6 #fff; scrollbar-width: thin; height: calc(100% - 34px); padding: 7px 4px 0 0; }
+    .side-item, .sub-item {
+      display: flex; align-items: center; height: 30.5px; gap: 6px; padding: 0 11px 0 8px;
+      background: #f3f3f3; border-top: 1px solid #dedede; white-space: nowrap;
+    }
+    .side-item:last-child { border-bottom: 1px solid #dedede; }
+    .side-icon { display: inline-block; width: 15px; text-align: center; font-size: 14px; color: #5e5e5e; }
+    .chevron { margin-left: auto; font-size: 15px; }
+    .side-item.active { color: #087bb5; }
+    .side-item.active .side-icon { color: inherit; }
+    .sub-item { height: 28px; padding-left: 18px; background: white; gap: 4px; }
+    .sub-item::before { content: ""; border: 3px solid transparent; border-left-color: #666; border-right: 0; }
+    .workspace { margin-left: var(--sidebar); min-width: 0; }
+    .work-tabs { display: flex; height: 30px; border-bottom: 1px solid #ddd; background: #fafafa; }
+    .work-tab {
+      display: grid; place-items: center; min-width: 88px; padding: 0 11px;
+      border-right: 1px solid #fff; background: #eef1f2; color: #0874ad; font-weight: 700;
+    }
+    .work-tab.current { background: #d9e3e5; }
+    .refresh { margin: auto 16px auto auto; color: #00bfae; font-size: 20px; font-weight: 700; line-height: 1; }
+    main { padding: 15px 14px 24px 16px; }
+    .config-tabs {
+      display: flex; height: 29px; border-bottom: 1px solid #ddd; white-space: nowrap;
+      overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    }
+    .config-tabs span { display: block; padding: 7px 12px; color: #1682bf; }
+    .config-tabs span:first-child { padding-left: 10px; }
+    .config-tabs .current { margin-bottom: -1px; border: 1px solid #ddd; border-bottom-color: white; border-radius: 3px 3px 0 0; color: #333; }
+    .toolbar { height: 51px; margin: 15px 0; border: 1px solid #ddd; border-radius: 3px; background: #f8f8f8; padding: 15px 14px 14px; }
+    .button { color: #333; background: white; border: 1px solid #d7d7d7; border-radius: 1px; padding: 2px 11px; line-height: 15px; white-space: nowrap; }
+    .button:hover { filter: brightness(.96); }
+    .primary { background: var(--blue); color: white; border-color: #1199ef; }
+    .toolbar .primary { background: #299bd6; border-color: #2389c0; padding: 2px 7px; font-size: 9px; line-height: 14px; }
+    .table-panel { overflow: auto; border: 1px solid #d8d8d8; border-radius: 4px; }
+    table { width: 100%; min-width: 1030px; border-collapse: collapse; text-align: center; table-layout: fixed; }
+    th, td { border-right: 1px solid #ddd; padding: 6px; }
+    th:last-child, td:last-child { border-right: 0; }
+    th { height: 42px; border-bottom: 2px solid #ddd; background: #f9f9f9; vertical-align: bottom; }
+    td { height: 50.5px; border-bottom: 1px solid #ddd; padding-top: 8px; vertical-align: top; font-size: 9px; overflow-wrap: anywhere; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td:last-child { white-space: nowrap; }
+    .edit { padding: 0; border: 0; background: none; color: var(--link); }
+    .edit:hover { text-decoration: underline; }
+    .delete-label, .image-label, td[data-native] { color: var(--link); }
+    .image-sample {
+      display: block; width: 37px; height: 8px; margin: 2px auto; border: 1px solid #6acbea; border-radius: 5px;
+      background: linear-gradient(90deg, #0299cb, #14c5e5 65%, #ffce70 72%, #1ab3dd 90%);
+    }
+    dialog {
+      position: fixed; margin: auto; inset: 67px 0 0 calc(var(--sidebar) + 2px);
+      width: min(540px, calc(100% - var(--sidebar) - 20px)); max-width: none;
+      max-height: calc(100dvh - 82px); padding: 0; overflow: auto;
+      border: 0; background: transparent; color: #333;
+    }
+    dialog[open] { display: grid; gap: 12px; align-items: start; }
+    dialog::backdrop { background: transparent; }
+    body:has(dialog[open]) .workspace::after {
+      content: ""; position: fixed; inset: 66px 0 0 var(--sidebar); background: rgb(0 0 0 / 28%);
+    }
+    form {
+      display: flex; flex-direction: column; height: 466px; max-height: calc(100dvh - 82px);
+      border-radius: 2px; background: #fdfdfd; box-shadow: 0 10px 40px #0004;
+    }
+    .dialog-heading, .dialog-actions { display: flex; align-items: center; flex: none; }
+    .dialog-heading { height: 39px; justify-content: space-between; padding: 0 13px 0 14px; border-bottom: 1px solid #eee; }
+    h2 { margin: 0; font-size: 10px; font-weight: 400; }
+    .close { padding: 0; border: 0; background: transparent; color: #595c68; font-size: 18px; line-height: 1; }
+    .fields {
+      flex: 1; min-height: 0; padding: 16px 79px 12px 20px;
+      overflow-y: auto; scrollbar-color: #c6c6c6 #f7f7f7; scrollbar-width: thin;
+    }
+    .field {
+      min-height: 37.5px; display: grid; grid-template-columns: 92px minmax(0, 1fr);
+      align-items: start; gap: 15px;
+    }
+    .field > label { padding-top: 3px; text-align: right; white-space: nowrap; }
+    .message-field { min-height: 83px; }
+    input, select, textarea {
+      display: block; width: 100%; min-width: 0; border: 1px solid #c8c8c8;
+      border-radius: 3px; padding: 0 5px; color: #333; background: #fff; box-shadow: inset 0 1px 2px #0000000d;
+    }
+    input { height: 15px; }
+    select { height: 22px; padding-right: 3px; }
+    textarea { height: 67px; padding-top: 3px; resize: vertical; }
+    .route-field.native input { border-color: #75b9eb; }
+    .jump-control, .route-control { position: relative; min-width: 0; }
+    .jump-control::after, .route-control::after {
+      position: absolute; z-index: 1; left: -5px; pointer-events: none;
+      border: 2px solid #ed2925; border-radius: 50%; content: "";
+    }
+    .jump-control::after { display: none; top: -5px; width: 70px; height: 28px; transform: rotate(-3deg); }
+    .jump-control:has(option[value="native"]:checked)::after { display: block; }
+    .route-control::after { display: none; top: -6px; width: calc(100% + 10px); height: 39px; border-radius: 16px / 50%; }
+    .route-field.native .route-control::after { display: block; }
+    .required, .error { color: var(--error); }
+    .hint, .error { margin: 2px 0 0; font-size: 9px; line-height: 14px; }
+    .hint { color: #2877ac; }
+    .route-field input[aria-invalid="true"] { border-color: var(--error); }
+    .error:not([hidden]) + .hint { display: none; }
+    .dialog-actions { height: 40px; justify-content: flex-end; gap: 7px; padding: 0 15px; }
+    .dialog-actions .button { width: 46px; }
+    .dialog-actions .primary { font-weight: 700; }
+    .requirements {
+      padding: 15px 17px; background: #fdfdfd; border-radius: 2px;
+      box-shadow: 0 10px 40px #0004; font-size: 12px; line-height: 1.4;
+    }
+    .requirements h2 { font-size: 15px; font-weight: 700; }
+    .requirements h3 { margin: 8px 0 3px; font-size: 12px; }
+    .requirements p, .requirements ul { margin: 5px 0; }
+    .requirements ul { padding-left: 16px; }
+    .requirements li + li { margin-top: 3px; }
+    @media (min-width: 940px) {
+      dialog {
+        width: 902px; right: auto; margin-inline: 0; overflow: visible;
+        left: clamp(12px, calc((100% + var(--sidebar) + 2px - 540px) / 2), calc(100% - 914px));
+        grid-template-columns: 540px 350px;
+      }
+      .requirements { height: 466px; max-height: calc(100dvh - 82px); overflow: auto; }
+    }
+    .notice { position: fixed; top: 75px; right: 20px; padding: 8px 12px; color: #18533c; background: #ebfaf2; border: 1px solid #bdd9c9; border-radius: 2px; }
+    @media (max-width: 750px) {
+      :root { --sidebar: 0px; }
+      .sidebar, .session { display: none; }
+      main { padding-inline: 8px; }
+    }
+    @media (max-width: 540px) {
+      form { max-height: min(466px, calc(100dvh - 140px)); }
+      .fields { padding-inline: 12px 16px; }
+      .field { grid-template-columns: 90px minmax(0, 1fr); gap: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">群版本平台管理系统 v0.22</span>
+    <span class="shortcut" aria-hidden="true">⌂</span><span class="shortcut grid" aria-hidden="true">▦</span>
+    <span class="shortcut write" aria-hidden="true">✎</span><span class="shortcut count" aria-hidden="true">0</span>
+    <span class="status-switch" aria-hidden="true"></span>
+    <span class="session"><span>提现催单：<b>0</b></span><span>优惠大厅待审核预警(0)</span><span>异常用户列表：<b>0</b></span><span>挂起计时 30:00</span><span>丨</span><span>您好，bulu ⌄</span></span>
+  </header>
+  <aside class="sidebar" aria-label="后台菜单">
+    <div class="search" aria-hidden="true"><span>⌕ null</span></div>
+    <div class="side-menu" id="side-menu"></div>
+  </aside>
+  <div class="workspace">
+    <div class="work-tabs" aria-label="已打开的页面">
+      <span class="work-tab">首页</span><span class="work-tab">消息模板管理 ×</span>
+      <span class="work-tab current" aria-current="page">APP设置 ×</span>
+      <span class="refresh" aria-hidden="true">⟳</span>
+    </div>
+    <main>
+      <nav class="config-tabs" aria-label="APP 设置栏目">
+        <span>APP设置</span><span>群组管理</span><span>创建群组</span><span>设置机器人</span>
+        <span>群组成员管理</span><span>群组设置</span><span>域名移除</span><span>精彩活动设置</span>
+        <span>APP下载入口配置</span><span class="current" aria-current="page">提示消息模板配置</span>
+      </nav>
+      <div class="toolbar"><button type="button" class="button primary" id="add">新增消息模板</button></div>
+      <div class="table-panel">
+        <table aria-label="提示消息模板">
+          <colgroup>
+            <col style="width:8.6%"><col style="width:28.2%"><col style="width:2.9%">
+            <col style="width:10.5%"><col style="width:4.8%"><col style="width:6.6%">
+            <col style="width:13.8%"><col style="width:8.9%"><col style="width:2.9%">
+            <col style="width:8.3%"><col style="width:4.5%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">标题信息</th><th scope="col">消息文案</th><th scope="col">图片<br>URL</th>
+              <th scope="col">弹窗英文代号</th><th scope="col">弹窗类型</th><th scope="col">跳转类型</th>
+              <th scope="col">APP跳转地址</th><th scope="col">H5跳转地址</th><th scope="col">按钮图片URL</th>
+              <th scope="col">更新时间</th><th scope="col">操作</th>
+            </tr>
+          </thead>
+          <tbody id="records"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="template-form" novalidate>
+      <header class="dialog-heading">
+        <h2 id="editor-title">新增</h2>
+        <button type="button" class="close" id="close" aria-label="关闭">×</button>
+      </header>
+      <div class="fields">
+        <div class="field"><label for="title">弹窗标题</label><input id="title" placeholder="null" name="title"></div>
+        <div class="field message-field"><label for="message">消息文案</label><textarea id="message" placeholder="null" name="message" rows="2"></textarea></div>
+        <div class="field"><label for="code">弹窗英文代号</label><input id="code" placeholder="null" name="code"></div>
+        <div class="field">
+          <label for="popup-type">弹窗类型</label>
+          <select id="popup-type" name="popupType"><option>仅图片弹窗</option></select>
+        </div>
+        <div class="field">
+          <label for="jump-type">弹窗跳转类型</label>
+          <div class="jump-control">
+            <select id="jump-type" name="jumpType">
+              <option value="banner">Banner大图</option>
+              <option value="mini">小程序</option>
+              <option value="webview">webview</option>
+              <option value="webview2">自媒体新星 (webview2)</option>
+              <option value="red-packet">红包活动弹窗</option>
+              <option value="native">原生 APP</option>
+            </select>
+          </div>
+        </div>
+        <div class="field route-field" id="route-field">
+          <label for="app-route">APP弹窗跳转地址 <span class="required" id="route-required" aria-hidden="true" hidden>*</span></label>
+          <div class="route-control">
+            <input id="app-route" name="appRoute" spellcheck="false" autocapitalize="off" autocomplete="off">
+            <p class="error" id="route-error" aria-live="polite" hidden></p>
+            <p class="hint" id="route-hint" hidden>填写原生路径，如 <code>/wallet/withdraw/history</code></p>
+          </div>
+        </div>
+        <div class="field"><label for="h5-route">H5弹窗跳转地址</label><input id="h5-route" placeholder="null" name="h5Route"></div>
+        <div class="field"><label for="button-image">按钮图片URL</label><input id="button-image" placeholder="null" name="buttonImage"></div>
+        <div class="field"><label for="image">图片URL</label><input id="image" placeholder="null" name="image"></div>
+      </div>
+      <footer class="dialog-actions">
+        <button type="submit" class="button primary">保存</button>
+        <button type="button" class="button" id="cancel">取消</button>
+      </footer>
+    </form>
+    <aside class="requirements" id="requirements" aria-labelledby="requirements-title">
+      <h2 id="requirements-title">弹窗新增「原生 APP」跳转需求说明</h2>
+      <p>APP管理 → APP设置 → 提示消息模板配置</p>
+
+      <h3>后台配置</h3>
+      <ul>
+        <li>新增或编辑模板时，「弹窗跳转类型」下拉列表末尾增加「原生 APP」。</li>
+        <li>选中后，「APP弹窗跳转地址」必填，提示「请输入原生路径」。<code>/wallet/withdraw/history</code> 为格式示例。</li>
+        <li>保存时去除首尾空白。路径为空或为网页链接（HTTP、HTTPS、<code>//</code>）时，拦截保存并提示填写原生路径。</li>
+        <li>校验失败时保留表单内容并定位到地址框。切换到其他类型后，恢复该类型原有的配置规则。</li>
+      </ul>
+
+      <h3>APP 端行为</h3>
+      <p>点击 APP 内的弹窗跳转入口时，打开配置的原生页面。支持的路由和参数以客户端路由清单为准。</p>
+
+      <h3>验收要点</h3>
+      <ul>
+        <li>空路径和网页链接均拦截保存，并显示对应提示。</li>
+        <li>有效路径保存后，列表和编辑弹窗回显类型与路径，APP 内可跳到对应页面。</li>
+        <li>切换到原有类型后，原生路径必填提示消失，原有 APP 和 H5 跳转照常。</li>
+      </ul>
+    </aside>
+  </dialog>
+  <div class="notice" id="notice" role="status" hidden></div>
+
+  <script>
+    const editor = document.querySelector('#editor');
+    const form = document.querySelector('#template-form');
+    const editorTitle = document.querySelector('#editor-title');
+    const jumpType = form.elements.namedItem('jumpType');
+    const route = form.elements.namedItem('appRoute');
+    const routeField = document.querySelector('#route-field');
+    const requiredMark = document.querySelector('#route-required');
+    const hint = document.querySelector('#route-hint');
+    const error = document.querySelector('#route-error');
+    const recordsBody = document.querySelector('#records');
+    const notice = document.querySelector('#notice');
+    const addButton = document.querySelector('#add');
+    const menu = [
+      ['▣', '邀请好友'], ['▣', '合营代理管理'], ['♛', '活动管理'], ['▣', '电销管理'],
+      ['▣', '代理公告'], ['◉', '彩票管理'], ['◀', '返水中心'], ['∞', '游戏管理'],
+      ['▣', 'APP管理', ['游戏设置', 'APP设置', '群组管理', '消息模板管理', '专属客服管理', '限制IP管理']],
+      ['✉', '站内消息'], ['▣', '代理中心'], ['⚙', '系统管理'], ['◇', '管理员管理'],
+      ['▦', '内容管理'], ['♟', '会员管理'], ['¥', '刷水查询'], ['♟', '活动中心'],
+      ['▣', '统计报表'], ['☁', '推广回访'], ['✚', '第三方游戏']
+    ];
+    const sidebar = document.querySelector('#side-menu');
+    for (const [symbol, label, subItems] of menu) {
+      const item = document.createElement('div');
+      item.className = subItems ? 'side-item active' : 'side-item';
+      const icon = document.createElement('span');
+      icon.className = 'side-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = symbol;
+      const chevron = document.createElement('span');
+      chevron.className = 'chevron';
+      chevron.setAttribute('aria-hidden', 'true');
+      chevron.textContent = '›';
+      item.append(icon, label, chevron);
+      sidebar.append(item);
+      for (const childLabel of subItems ?? []) {
+        const child = document.createElement('div');
+        child.className = 'sub-item';
+        child.textContent = childLabel;
+        sidebar.append(child);
+      }
+    }
+
+    const records = [
+      {
+        title: '提现分单弹窗', message: '您的提现订单，有部分金额已到账。请尽快进行确认到账，超时不确认后果自负',
+        code: 'WithdrawNotice', popupType: '仅图片弹窗', jumpType: 'mini',
+        appRoute: '/pages/WithDraw/MyWithdrawDetail', h5Route: 'myWithdrawDetail',
+        buttonImage: '示例按钮图片', updatedAt: '2026-09-02 18:24:29'
+      },
+      ...['20:47:58', '15:42:42', '15:42:20'].map((time, index) => ({
+        title: '123', message: '1234', code: 'ActivityNotice', popupType: '仅图片弹窗',
+        jumpType: 'mini', appRoute: '/pages/WorldCup/WorldCupBonus', h5Route: '/hyplan/PreferentialHY',
+        buttonImage: '示例按钮图片', updatedAt: `2026-07-${index === 0 ? '14' : '15'} ${time}`
+      })),
+      {
+        title: '合营代理申请成功713', message: '恭喜你合营代理申请成功！！！',
+        code: 'AgentNotice', popupType: '仅图片弹窗', jumpType: 'mini',
+        appRoute: '/pages/Promotions/HYPLromotions', h5Route: '/hyplan/PreferentialHY',
+        buttonImage: '示例按钮图片', updatedAt: '2026-07-15 18:45:22'
+      }
+    ];
+    let editingIndex = null;
+    let noticeTimer;
+
+    function clearRouteError() {
+      route.removeAttribute('aria-invalid');
+      error.hidden = true;
+      error.textContent = '';
+      if (route.required) route.setAttribute('aria-describedby', hint.id);
+      else route.removeAttribute('aria-describedby');
+    }
+
+    function updateJumpType() {
+      const isNative = jumpType.value === 'native';
+      routeField.classList.toggle('native', isNative);
+      requiredMark.hidden = !isNative;
+      hint.hidden = !isNative;
+      route.required = isNative;
+      route.placeholder = isNative ? '请输入原生路径' : 'null';
+      clearRouteError();
+    }
+
+    function showRouteError(message) {
+      route.setAttribute('aria-invalid', 'true');
+      route.setAttribute('aria-describedby', `${error.id} ${hint.id}`);
+      error.hidden = false;
+      error.textContent = message;
+      route.focus();
+    }
+
+    function openEditor(data = {}, index = null) {
+      clearTimeout(noticeTimer);
+      notice.hidden = true;
+      form.reset();
+      editingIndex = index;
+      editorTitle.textContent = index === null ? '新增' : '编辑';
+      for (const [name, value] of Object.entries(data)) {
+        const field = form.elements.namedItem(name);
+        if (field) field.value = value;
+      }
+      updateJumpType();
+      editor.showModal();
+    }
+
+    function renderRecords() {
+      recordsBody.replaceChildren();
+      for (const [index, record] of records.entries()) {
+        const row = recordsBody.insertRow();
+        const option = Array.from(jumpType.options).find((item) => item.value === record.jumpType);
+        const columns = [
+          record.title, record.message, record.image, record.code, record.popupType,
+          option.textContent, record.appRoute, record.h5Route, record.buttonImage, record.updatedAt
+        ];
+        for (const value of columns) row.insertCell().textContent = value || '';
+        if (record.jumpType === 'native') row.cells[5].setAttribute('data-native', '');
+        if (record.buttonImage) {
+          const thumbnail = document.createElement('span');
+          thumbnail.className = 'image-sample';
+          const label = document.createElement('span');
+          label.className = 'image-label';
+          label.textContent = '查看大图';
+          row.cells[8].replaceChildren(thumbnail, label);
+        }
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'edit';
+        edit.textContent = '编辑';
+        edit.addEventListener('click', () => openEditor(record, index));
+        const deleteLabel = document.createElement('span');
+        deleteLabel.className = 'delete-label';
+        deleteLabel.textContent = '删除';
+        row.insertCell().append(edit, ' ', deleteLabel);
+      }
+    }
+
+    jumpType.addEventListener('change', updateJumpType);
+    route.addEventListener('input', clearRouteError);
+    addButton.addEventListener('click', () => openEditor());
+    document.querySelector('#close').addEventListener('click', () => editor.close());
+    document.querySelector('#cancel').addEventListener('click', () => editor.close());
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+      if (data.jumpType === 'native') {
+        data.appRoute = data.appRoute.trim();
+        if (!data.appRoute) {
+          showRouteError('请输入原生路径');
+          return;
+        }
+        if (/^(?:https?:|[/\\]{2})/i.test(data.appRoute)) {
+          showRouteError('请填写原生路径，网页链接可选择 webview。');
+          return;
+        }
+      }
+
+      const index = editingIndex ?? records.length;
+      data.updatedAt = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Asia/Dubai', dateStyle: 'short', timeStyle: 'medium'
+      }).format(new Date());
+      records[index] = data;
+      editor.close();
+      renderRecords();
+      recordsBody.rows[index].querySelector('button').focus({ preventScroll: true });
+      notice.textContent = '已保存到原型列表';
+      notice.hidden = false;
+      noticeTimer = setTimeout(() => { notice.hidden = true; }, 3500);
+    });
+
+    renderRecords();
+    openEditor({ jumpType: 'native' });
+  </script>
+</body>
+</html>
