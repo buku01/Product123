@@ -61,6 +61,7 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 #config-form{padding:0 14px;font-size:11px}
 #config-form .form-row{display:grid;grid-template-columns:133px minmax(0,1fr);align-items:start;gap:16px;padding:10px 0;border-bottom:1px solid #e7ecee}
 #config-form #conditional-config .form-row:last-child{border-bottom:0}
+#config-form .order-query-note{margin:0;padding:9px 0;border-top:1px solid #e7ecee}
 #config-form .row-label{margin:0;padding-top:4px;text-align:right;font-size:inherit;font-weight:650;line-height:1.5;white-space:nowrap}
 #config-form .row-controls{min-width:0}
 #config-form .scene-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}
@@ -194,7 +195,7 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 <h2>用户点客服后，谁来接待？</h2>
 <ol class="flow">
 <li><strong>在 App 客服页点击「充值/提现客服」</strong><p>打开客服列表时只展示选项。用户点选「充值/提现客服」、发起聊天时才判断该次分流。</p></li>
-<li><strong>按在途订单判断场景</strong><p>规则已启用且用户已登录时，根据咨询时的在途充值和提现订单判断对应场景。</p></li>
+<li><strong>按最近 1 小时的在途订单判断场景</strong><p>规则已启用且用户已登录时，只统计从咨询客服时间往前 60 分钟内创建且仍在途的充值和提现订单，含刚好 60 分钟的订单。</p></li>
 <li><strong>由起聊选接待分组</strong><p>起聊按命中场景的配置分配客服。其他客服分类沿用现有分流。</p></li>
 </ol>
 </section>
@@ -271,6 +272,7 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 <div class="row-controls scene-toolbar"><button type="button" name="withdrawalEnabled" class="config-switch" role="switch" aria-checked="false" aria-label="仅有在途提现场景开关"><span aria-hidden="true">关闭</span></button><select name="withdrawalRoute" aria-label="仅有在途提现订单接待分组"></select></div>
 </section>
 <div id="conditional-config" class="stack"></div>
+<p class="hint order-query-note">均以咨询客服时间为基准，查询最近 1 小时内创建的充值和提现订单。</p>
 </form>
 </section>
 <footer class="settings-save" aria-label="咨询充提客服配置保存">
@@ -301,6 +303,7 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 </section>
 <section class="requirement-block">
 <h3>客服分流场景</h3>
+<p>以咨询客服时间为基准，只统计最近 1 小时内创建且仍在途的充值和提现订单。刚好 60 分钟的订单计入。超过 60 分钟的订单跳过四个场景的判断，也跳过渠道、金额和提现等待时长的匹配。</p>
 <ul>
 <li><b>总开关关闭</b>：跳过整套充提分流判断，直接走原有客服分流。</li>
 <li><b>单个场景关闭</b>：总开关开启时，识别到该场景后，跳过该场景的配置条件和接待分组选择，直接走原有客服分流。关闭后保留该场景的配置。</li>
@@ -340,10 +343,10 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 <section id="simulator" hidden>
 <div class="columns">
 <section class="card">
-<h2>模拟用户和订单</h2><p class="hint">设置模拟订单后，在客服页点击对应入口进入聊天。试算使用已保存配置。</p>
+<h2>模拟用户和订单</h2><p class="hint">设置模拟订单后，在客服页点击对应入口进入聊天。试算使用已保存配置，只统计创建至咨询不超过 60 分钟的在途订单。</p>
 <form class="scenario" id="scenario">
 <label><span>示例场景</span><select id="preset">
-<option value="none">无充提订单</option><option value="withdrawal">仅有在途提现</option><option value="deposit">仅有在途充值 · 条件命中</option><option value="both">充提均在途 · 提现已满时长</option><option value="early">充提均在途 · 提现未满时长</option><option value="wrong">仅有在途充值 · 渠道未命中</option><option value="finished">有已结束的订单</option><option value="guest">未登录用户咨询</option><option value="unavailable">订单或用户层级查询失败</option>
+<option value="none">无充提订单</option><option value="withdrawal">仅有在途提现</option><option value="deposit">仅有在途充值 · 条件命中</option><option value="both">充提均在途 · 提现已满时长</option><option value="early">充提均在途 · 提现未满时长</option><option value="wrong">仅有在途充值 · 渠道未命中</option><option value="expired">充值和提现均已超过 1 小时</option><option value="finished">有已结束的订单</option><option value="guest">未登录用户咨询</option><option value="unavailable">订单或用户层级查询失败</option>
 </select></label>
 <label><span>入口</span><select name="source" id="scenario-entry"></select></label>
 <label><span>用户身份</span><select name="identity"></select></label>
@@ -354,6 +357,7 @@ main:has(:is(#config,#qiliao):not([hidden])) :is(.heading,.nav){display:none}
 <div class="grid" id="deposit-fields">
 <label><span>充值渠道</span><select name="channel"></select></label>
 <label><span>充值订单金额（元）</span><input name="amount" type="number" min="0" step="0.01" required></label>
+<label><span>在途充值订单创建距今（分钟）</span><input name="depositAge" type="number" min="0" step="1" required></label>
 </div>
 <label id="withdrawal-age"><span>在途提现发起距今（分钟）</span><input name="withdrawalAge" type="number" min="0" step="1" required></label>
 </form>
@@ -778,8 +782,10 @@ configForm.addEventListener('submit', event => {
 
 function buildPaymentRouting(config, userLevel, deposits, withdrawals) {
   if (!config.enabled) return;
-  const inFlightDeposits = deposits.filter(order => order.status === 'pending');
-  const inFlightWithdrawals = withdrawals.filter(order => order.status === 'pending');
+  const isRecentPending = order => order.status === 'pending' && Number.isFinite(order.age)
+    && order.age >= 0 && order.age <= 60;
+  const inFlightDeposits = deposits.filter(isRecentPending);
+  const inFlightWithdrawals = withdrawals.filter(isRecentPending);
   const scenario = inFlightDeposits.length
     ? (inFlightWithdrawals.length ? 'both' : 'deposit')
     : (inFlightWithdrawals.length ? 'withdrawal' : 'none');
@@ -803,8 +809,8 @@ function decideRoute(config, flags) {
   if (flags.disabled) return ['现有起聊分流','对应场景未启用，按原有规则选择客服。'];
   if (flags.routingDataUnavailable) return ['自营客服','订单或所需用户层级查询失败，起聊接入自营兜底。'];
   const labels = Object.fromEntries(routes);
-  if (flags.scenario === 'none') return [labels[config.noneRoute],'无在途充提订单，按该场景配置接待。'];
-  if (flags.scenario === 'withdrawal') return [labels[config.withdrawalRoute],'仅有在途提现订单，按该场景配置接待。'];
+  if (flags.scenario === 'none') return [labels[config.noneRoute],'最近 1 小时内没有创建且仍在途的充提订单，按该场景配置接待。'];
+  if (flags.scenario === 'withdrawal') return [labels[config.withdrawalRoute],'最近 1 小时内仅有在途提现订单，按该场景配置接待。'];
   if (!flags.isOnlineDepositMatch) return ['现有起聊分流','充值条件未命中，排除新增远程充提分组。'];
   if (flags.scenario === 'both' && !flags.hasWithdrawalWaitReached) {
     return ['现有起聊分流','在途提现等待时间未达到配置，排除新增远程充提分组。'];
@@ -819,9 +825,11 @@ function openTrialChat(serviceType,trigger) {
   let paymentRouting;
   if (config.enabled && sceneKeys.some(key => config.scenesEnabled[key])
     && scenario.identity.value !== 'guest' && serviceType === 'payment') {
+    if (!scenario.depositAge.reportValidity() || !scenario.withdrawalAge.reportValidity()) return;
     const channel = scenario.channel.value;
     const deposits = scenario.depositStatus.value === 'none' ? [] : [{
-      status:scenario.depositStatus.value, online:channel !== 'offline', channel, amount:scenario.amount.valueAsNumber
+      status:scenario.depositStatus.value, online:channel !== 'offline', channel,
+      amount:scenario.amount.valueAsNumber, age:scenario.depositAge.valueAsNumber
     }];
     const withdrawals = scenario.withdrawalStatus.value === 'none' ? [] : [{
       status:scenario.withdrawalStatus.value, age:scenario.withdrawalAge.valueAsNumber
@@ -873,7 +881,7 @@ function syncTrialEntry() {
 function syncScenarioInputs() {
   const hasDeposit = scenario.depositStatus.value === 'pending';
   $('deposit-fields').hidden = !hasDeposit;
-  scenario.amount.disabled = scenario.channel.disabled = !hasDeposit;
+  scenario.amount.disabled = scenario.channel.disabled = scenario.depositAge.disabled = !hasDeposit;
   const hasWithdrawal = scenario.withdrawalStatus.value === 'pending';
   $('withdrawal-age').hidden = !hasWithdrawal;
   scenario.withdrawalAge.disabled = !hasWithdrawal;
@@ -885,7 +893,8 @@ function loadScenario() {
   const rule = ['both','early'].includes(preset) ? config.both : config.deposit;
   const withdrawalMinutes = config.both.withdrawalMinutes ?? defaults.both.withdrawalMinutes;
   const base = {source:'chat', identity:rule.levelMin || 'normal',
-    channel:rule.channels[0] || channels[0][0], amount:rule.amountMax ?? defaults.deposit.amountMax, depositStatus:'none',
+    channel:rule.channels[0] || channels[0][0], amount:rule.amountMax ?? defaults.deposit.amountMax,
+    depositStatus:'none', depositAge:5,
     withdrawalStatus:'none', withdrawalAge:withdrawalMinutes};
   const examples = {
     none:{},
@@ -893,6 +902,7 @@ function loadScenario() {
     both:{depositStatus:'pending',withdrawalStatus:'pending'},
     early:{depositStatus:'pending',withdrawalStatus:'pending',withdrawalAge:Math.max(0,withdrawalMinutes-1)},
     wrong:{depositStatus:'pending',channel:'other-online'},
+    expired:{depositStatus:'pending',depositAge:61,withdrawalStatus:'pending',withdrawalAge:61},
     finished:{depositStatus:'finished',withdrawalStatus:'finished'},
     guest:{source:'welcome',identity:'guest'}, unavailable:{}
   };
