@@ -351,7 +351,6 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
           <div class="filter-field" role="group" aria-labelledby="tip-date-label"><span class="filter-label" id="tip-date-label">打赏时间</span><div class="date-range"><input name="start" type="date" aria-label="打赏开始日期"><span aria-hidden="true">－</span><input name="end" type="date" aria-label="打赏结束日期"></div></div>
           <label class="filter-field"><span class="filter-label">交易类型</span><select name="direction"><option value="">全部</option><option>收入</option><option>支出</option></select></label>
           <label class="filter-field"><span class="filter-label">打赏来源</span><select name="source"><option value="">全部</option></select></label>
-          <label class="filter-field"><span class="filter-label">打赏类型</span><select name="type"><option value="">全部</option><option>最后一舞</option></select></label>
           <label class="filter-field"><span class="filter-label">打赏人类型</span><select name="memberType"><option value="">全部</option></select></label>
           <div class="actions"><button class="btn primary" type="submit">搜索</button><button class="btn primary" type="button" data-export="tip">导出Excel</button><button class="btn" type="button" id="limits" aria-haspopup="dialog">限制/配置</button></div>
         </form>
@@ -373,10 +372,10 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
               <thead><tr><th scope="col">列表字段</th><th scope="col">展示说明</th></tr></thead>
               <tbody>
                 <tr><th scope="row">Feed流 / 打赏人UID / 被打赏人UID</th><td>展示该笔记录关联的 Feed 流标识及人员角色。收入行标为「被打赏人」，支出行标为「打赏人」。</td></tr>
-                <tr><th scope="row">被打赏人<br>UID/用户名/标识会员/直营代理标识/合营代理表示/上级代理标识/层级</th><td>展示被打赏人的 UID、用户名、会员标识、直营代理标识、合营代理标识、上级代理标识和层级。点击 [未] 或 [已] 可打开「设置标识」。</td></tr>
+                <tr><th scope="row">被打赏人<br>UID/用户名/标识会员/直营代理标识/合营代理表示/上级代理标识/层级</th><td>展示被打赏人的 UID、用户名、会员标识、直营代理标识、合营代理标识、上级代理标识和层级。点击 [未] 可只读查看标识，点击 [已] 可打开「设置标识」。</td></tr>
                 <tr><th scope="row">被打赏人IP</th><td>展示记录中关联的被打赏方 IP，缺失时显示「---」。</td></tr>
                 <tr><th scope="row">动态内容</th><td>展示被打赏动态在现有列表中的内容。</td></tr>
-                <tr><th scope="row">打赏人<br>UID/用户名/标识会员/直营代理标识/合营代理表示/上级代理标识/层级</th><td>展示打赏人的 UID、用户名、会员标识、直营代理标识、合营代理标识、上级代理标识和层级。点击 [未] 或 [已] 可打开「设置标识」。</td></tr>
+                <tr><th scope="row">打赏人<br>UID/用户名/标识会员/直营代理标识/合营代理表示/上级代理标识/层级</th><td>展示打赏人的 UID、用户名、会员标识、直营代理标识、合营代理标识、上级代理标识和层级。点击 [未] 可只读查看标识，点击 [已] 可打开「设置标识」。</td></tr>
                 <tr><th scope="row">打赏人IP</th><td>展示打赏方发起该笔交易时记录的 IP。</td></tr>
                 <tr><th scope="row">交易类型</th><td>按资金方向显示「收入」或「支出」。</td></tr>
                 <tr><th scope="row">订单号</th><td>展示关联的打赏交易订单号，以便查询和核对流水。</td></tr>
@@ -762,7 +761,7 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
 <dialog id="member-mark-dialog" aria-labelledby="member-mark-heading">
   <div class="member-mark-title">
     <h2 id="member-mark-heading">设置标识</h2>
-    <button id="member-mark-close" type="button" aria-label="关闭设置标识">×</button>
+    <button id="member-mark-close" type="button" aria-label="关闭标识弹窗">×</button>
   </div>
   <form id="member-mark-form">
     <div class="member-mark-fields">
@@ -784,7 +783,10 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
       <label class="member-mark-field-label" for="member-mark-note">标识内容</label>
       <textarea id="member-mark-note" name="note"></textarea>
     </div>
-    <footer class="member-mark-actions"><button class="btn primary" type="submit">设置标识</button></footer>
+    <footer class="member-mark-actions">
+      <button class="btn" id="member-mark-view-close" type="button" hidden>关闭</button>
+      <button class="btn primary" id="member-mark-save" type="submit">设置标识</button>
+    </footer>
   </form>
 </dialog>
 <dialog id="column-dialog"><h2>配置表格列</h2><div id="column-choices"></div><form method="dialog"><footer><button class="btn primary">完成</button></footer></form></dialog>
@@ -1110,8 +1112,10 @@ function getTipCell(row,key) {
       const member = isRecipient ? row.recipient : row.sender;
       const status = tipMemberStatus(row,key);
       const memberButton = '<button type="button" class="row-link" data-member="' + member + '" data-uid="' + row[key] + '">';
+      const statusAction = status === '未' ? '查看标识' : '设置标识';
       const statusButton = status ? '<button type="button" class="member-status" data-member-mark="' + member +
-        '" data-uid="' + row[key] + '" aria-haspopup="dialog" aria-label="设置标识：' + member + ' [' + status + ']">[' + status + ']</button>' : '';
+        '" data-uid="' + row[key] + '" data-mark-status="' + status + '" aria-haspopup="dialog" aria-label="' +
+        statusAction + '：' + member + ' [' + status + ']">[' + status + ']</button>' : '';
       const agents = isRecipient ? row.recipientAgents : row.senderAgents;
       const level = isRecipient ? row.recipientLevel : row.senderLevel;
       return memberButton + row[key] + '</button><div class="member-name-line">' + memberButton + member +
@@ -1261,14 +1265,14 @@ function applyFilters(key) {
     const member = values.member.trim().toLowerCase();
     const feed = values.feed.trim();
     const order = values.order.trim().toLowerCase();
-    report.filtered = Boolean(start || end || member || feed || order || values.direction || values.source || values.type || values.memberType);
+    report.filtered = Boolean(start || end || member || feed || order || values.direction || values.source || values.memberType);
     report.rows = tips.filter(row => {
       const participants = values.memberField === 'uid' ? [row.recipientUid,row.senderUid] : [row.recipient,row.sender];
       return inRange(row.time.slice(0,10)) &&
         (!member || participants.some(value => String(value).includes(member))) &&
         (!feed || row.feedUid.includes(feed) || row.feed.includes(feed)) &&
         (!order || row.order.includes(order)) &&
-        ['direction','source','type','memberType'].every(field => !values[field] || row[field] === values[field]);
+        ['direction','source','memberType'].every(field => !values[field] || row[field] === values[field]);
     });
   }
   report.page = 1;
@@ -1333,18 +1337,28 @@ function showDetails(title,message) {
 const memberMarkDialog = $('member-mark-dialog');
 const memberMarkForm = $('member-mark-form');
 const memberMarkColors = [...memberMarkForm.querySelectorAll('[name=colors]')];
+const memberMarkSave = $('member-mark-save');
 let memberMarkUid = '';
 function openMemberMark(button) {
+  const readOnly = button.dataset.markStatus === '未';
   memberMarkUid = button.dataset.uid;
   const saved = memberMarks.get(memberMarkUid);
+  $('member-mark-heading').textContent = readOnly ? '查看标识' : '设置标识';
+  memberMarkSave.hidden = memberMarkSave.disabled = readOnly;
+  $('member-mark-view-close').hidden = !readOnly;
   memberMarkForm.elements.username.value = button.dataset.memberMark;
   memberMarkForm.elements.note.value = saved?.note ?? '';
-  for (const input of memberMarkColors) input.checked = saved?.colors.includes(input.value) ?? false;
+  memberMarkForm.elements.note.readOnly = readOnly;
+  for (const input of memberMarkColors) {
+    input.checked = saved?.colors.includes(input.value) ?? false;
+    input.disabled = readOnly;
+  }
   memberMarkDialog.showModal();
 }
-$('member-mark-close').onclick = () => memberMarkDialog.close();
+$('member-mark-close').onclick = $('member-mark-view-close').onclick = () => memberMarkDialog.close();
 memberMarkForm.onsubmit = event => {
   event.preventDefault();
+  if (memberMarkSave.disabled) return;
   const colors = new FormData(memberMarkForm).getAll('colors');
   const note = memberMarkForm.elements.note.value.trim();
   if (colors.length || note) memberMarks.set(memberMarkUid,{colors,note});
