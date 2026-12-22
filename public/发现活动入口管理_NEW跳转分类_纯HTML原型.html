@@ -34,6 +34,8 @@ dialog{border:0;padding:0;color:#333;border-radius:2px;box-shadow:0 0 50px #0005
 .record.head{height:2.3vw;font-size:.53vw;font-weight:bold;border-top:1px solid #ddd}
 .head>div{display:grid;align-content:end;padding:0 0 .3vw}
 #spec section{padding:7px 13px}#spec h3{margin:5px 0 2px}#spec p{margin:0 0 4px}
+.routes{display:grid;grid-template-columns:36px 1fr;background:#f6f8fa;padding:5px 9px;font-size:11px;line-height:18px}.routes b{grid-column:1/-1}.routes b:not(:first-child){border-top:1px solid #ddd;margin-top:4px;padding-top:4px}.routes span{color:#555}.routes code{font:11px/18px monospace;overflow-wrap:anywhere;user-select:all}#spec{scrollbar-width:thin}
+@media(min-width:990px){#spec{height:min(534px,calc(46vh + 182px))}}
 </style><div id="page"><button id="add" aria-label="新增" onclick="edit()"></button><div id="rows"></div></div>
 <dialog id="box"><header><span id="heading">新增</span><button onclick="box.close()">×</button></header><form id="editor"><div id="bodyPane"><label class="row">活动名称<input id="activity" placeholder="请输入活动名称" required maxlength="50"></label>
 <label class="row">左侧图标<input id="leftIcon" placeholder="请输入左侧图标地址"></label>
@@ -51,7 +53,7 @@ dialog{border:0;padding:0;color:#333;border-radius:2px;box-shadow:0 0 50px #0005
 <tr><td>Feed流大舞台</td><td>粉色消息卡片</td></tr>
 </tbody></table>
 <h3>入口预览</h3><p>切换分类时，预览蓝框和表格高亮同步更新。</p>
-<h3>列表展示</h3><p>在「NEW跳转分类 / NEW跳转链接」列右侧新增独立的「H5NEW跳转链接」列，未填写时显示「—」。</p><h3>保存与编辑</h3><p>两条链接独立保存并更新列表，编辑时分别回显。</p>
+<h3>Feed流跳转路径</h3><div class="routes"><b>Feed流官方动态</b><span>APP</span><code>pages/stage/index?tab=official</code><span>H5</span><code>/feedStage?tab=official</code><b>Feed流大舞台</b><span>APP</span><code>pages/stage/index</code><span>H5</span><code>/feedStage</code></div><h3>列表展示</h3><p>在「NEW跳转分类 / NEW跳转链接」列右侧新增独立的「H5NEW跳转链接」列，未填写时显示「—」。</p><h3>保存与编辑</h3><p>两条链接独立保存并更新列表，编辑时分别回显。</p>
 </section></aside></dialog>
 <dialog id="mobile" onclick="this.close()"><img id="shot" alt="发现页"></dialog><div hidden id="notice"></div>
 <script>
