@@ -1062,10 +1062,10 @@ function renderMetrics(key) {
   if (key === 'visit') {
     const sum = column => rows.reduce((total,row) => total + row[column],0);
     const groups = [
-      ['官方动态',[['访问人数（去重）',rangeCount(rows,officialPopulations)],['访问次数',sum('officialVisits')]]],
-      ['大舞台',[['访问人数（去重）',rangeCount(rows,stagePopulations)],['访问次数',sum('stageVisits')]]],
-      ['打赏人',[['人数（去重）',rangeCount(rows,tipPopulations)],['打赏次数',sum('tipCount')],['支出金额（元）',money(sum('tipAmount'))]]],
-      ['被打赏人',[['人数（去重）',rangeCount(rows,receivePopulations)],['收到次数',sum('receiveCount')],['收入金额（元）',money(sum('receiveAmount'))]]]
+      ['官方动态',[['访问人数',rangeCount(rows,officialPopulations)],['访问次数',sum('officialVisits')]]],
+      ['大舞台',[['访问人数',rangeCount(rows,stagePopulations)],['访问次数',sum('stageVisits')]]],
+      ['打赏人',[['人数',rangeCount(rows,tipPopulations)],['打赏次数',sum('tipCount')],['支出金额（元）',money(sum('tipAmount'))]]],
+      ['被打赏人',[['人数',rangeCount(rows,receivePopulations)],['收到次数',sum('receiveCount')],['收入金额（元）',money(sum('receiveAmount'))]]]
     ];
     $('visit-metrics').innerHTML = groups.map(([name,metrics]) => {
       const values = metrics.map(([label,value]) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('');
