@@ -52,6 +52,7 @@ button.item:hover,.item[aria-current=page]{background:#eaf4ff;color:#246dca}
 .report{padding:12px 8px 0}
 .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(284px,1.45fr);gap:8px 16px;align-items:center;padding:10px 12px;border:1px solid var(--line);background:#f9fafb}
 .filter-field{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px;align-items:center;min-width:0;white-space:nowrap}
+.tip-member-filter{grid-template-columns:98px minmax(0,1fr)}
 .filter-label{font-weight:600}
 .filters input,.filters select{width:100%;min-width:0;height:28px;border:1px solid #d8dde1;border-radius:2px;background:#fff;padding:0 6px}
 .date-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;min-width:0}
@@ -321,7 +322,13 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
       </div>
       <section class="report" role="tabpanel" aria-labelledby="tip-tab" id="tip-panel">
         <form class="filters" id="tip-filters">
-          <div class="filter-field"><select name="memberField" aria-label="会员查询方式"><option value="name">用户名</option><option value="uid">UID</option></select><input name="member" type="search" aria-label="用户名或UID"></div>
+          <div class="filter-field tip-member-filter">
+            <select name="memberField" aria-label="UID 筛选角色">
+              <option value="recipientUid">被打赏UID</option>
+              <option value="senderUid">打赏人UID</option>
+            </select>
+            <input name="member" type="search" inputmode="numeric" aria-label="输入 UID">
+          </div>
           <label class="filter-field"><span class="filter-label">Feed流UID</span><input name="feed" type="search"></label>
           <label class="filter-field"><span class="filter-label">订单号</span><input name="order" type="search"></label>
           <div class="filter-field" role="group" aria-labelledby="tip-date-label"><span class="filter-label" id="tip-date-label">打赏时间</span><div class="date-range"><input name="start" type="date" aria-label="打赏开始日期"><span aria-hidden="true">－</span><input name="end" type="date" aria-label="打赏结束日期"></div></div>
@@ -342,7 +349,7 @@ body:has(#frontend-lightbox[open]){overflow:hidden}
           <summary id="tip-fields-heading">后台需求说明 · 打赏/支出金额统计</summary>
           <div class="backend-requirements-body">
             <p>列表按资金流水展示打赏明细。被打赏方对应收入，打赏方对应支出。</p>
-            <p>「打赏来源」可选全部、商户1、商户2、商户3。「打赏人类型」可选全部、普通用户、官方，按发起打赏的一方筛选。</p>
+            <p>选择「被打赏UID」或「打赏人UID」后，按对应角色的 UID 筛选。「打赏来源」可选全部、商户1、商户2、商户3。「打赏人类型」可选全部、普通用户、官方，按发起打赏的一方筛选。</p>
             <p>分页默认显示 10 条，可切换为 20 或 40 条。重新搜索、更改排序或切换每页条数时回到第 1 页，导出范围为当前筛选的全部记录。</p>
             <table class="backend-field-table" aria-labelledby="tip-fields-heading">
               <thead><tr><th scope="col">列表字段</th><th scope="col">展示说明</th></tr></thead>
@@ -1159,14 +1166,13 @@ function applyFilters(key) {
   if (key === 'visit') {
     report.rows = visits.filter(row => inRange(row.date));
   } else {
-    const member = values.member.trim().toLowerCase();
+    const member = values.member.trim();
     const feed = values.feed.trim();
     const order = values.order.trim().toLowerCase();
     report.filtered = Boolean(start || end || member || feed || order || values.direction || values.source || values.memberType);
     report.rows = tips.filter(row => {
-      const participants = values.memberField === 'uid' ? [row.recipientUid,row.senderUid] : [row.recipient,row.sender];
       return inRange(row.time.slice(0,10)) &&
-        (!member || participants.some(value => String(value).includes(member))) &&
+        (!member || String(row[values.memberField]).includes(member)) &&
         (!feed || row.feedUid.includes(feed) || row.feed.includes(feed)) &&
         (!order || row.order.includes(order)) &&
         ['direction','source','memberType'].every(field => !values[field] || row[field] === values[field]);
