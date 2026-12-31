@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>会员行为日志 · wan001</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 Arial,"PingFang SC","Microsoft YaHei",sans-serif;color:#555}
+nav{line-height:40px;color:#479ec7;border-bottom:1px solid #ddd;word-spacing:24px;padding:0 12px}
+aside{padding:44px 12px 0;line-height:42px}button,input,select{font:inherit;color:inherit}button{border:0;cursor:pointer;background:none;color:#258abd}
+input,select{background:white;border:1px solid #ccc;border-radius:4px;box-shadow:inset 0 1px 2px #0001;padding:0 6px;width:138px;height:24px;vertical-align:middle}
+select{height:35px;margin:0 24px 0 6px}
+dialog{position:fixed;top:8.3vh;margin:0 auto;width:min(1032px,97vw);height:87vh;max-width:none;max-height:none;border:1px solid #666;padding:0;color:#555;box-shadow:0 6px 29px #0009;overflow:hidden}
+dialog::backdrop{background:#cccB;backdrop-filter:blur(.7px)}
+header{background:#f7f7f7;color:#414e51;font-weight:bold;padding:10px 11px;height:46px;border-bottom:2px solid #e2e5e7}
+header button{float:right;font:bold 22px/22px Arial;color:#788486;padding:0}
+main{height:calc(100% - 46px);overflow:auto;scrollbar-gutter:stable}
+section{padding:22px;min-width:895px}
+form{padding:21px 22px;margin-bottom:22px;border:1px solid #e5e5e5;border-radius:5px;background:#f5f5f5;box-shadow:inset 0 1px 3px #0001;line-height:25px}
+#country{width:205px;margin-right:18px}#province{width:172px;margin-right:20px}
+form button{background:linear-gradient(#46b4ec,#239ada);border:1px solid #319ed1;border-radius:4px;color:white;padding:3px 13px;margin:0 10px 0 20px}form button:hover{background:#208ac3}
+span{color:#777}
+table{width:100%;table-layout:fixed;border-spacing:0;border:1px solid #ddd;border-radius:5px;overflow:hidden;text-align:center}
+th,td{padding:9px 6px;vertical-align:top;border-right:1px solid #e3e3e3}
+th{vertical-align:bottom;border-bottom:2px solid #ddd;height:65px}
+td{font-size:14px;line-height:23px;color:#dc7021;border-top:1px solid #e4e4e4}
+td:nth-child(2){color:#444}td:last-child,th:last-child{border-right:0}
+tbody tr:hover{background:#f6fbfe}
+small{display:block;font-size:14px;color:#2279aa}
+@media(max-width:960px){dialog{top:3vh;height:94vh}header{font-size:14px}section{padding:14px}}
+details{margin-bottom:18px;border:1px solid #bcdcef;border-radius:5px;background:#f5fbff;font-size:14px;line-height:1.7}
+summary{cursor:pointer;color:#2279aa;font-weight:bold;padding:8px 14px}
+summary::after{content:"展开";float:right;font-weight:normal}
+details[open] summary::after{content:"收起"}
+article{padding:10px 16px 12px;border-top:1px solid #d5e8f4;background:white}
+article p{margin:0 0 6px}article ol{margin:3px 0 6px;padding-left:22px}article footer{color:#82571b}
+dialog{width:min(1408px,98vw);background:transparent;border:0;box-shadow:none;overflow:auto}
+dialog[open]{display:flex;gap:16px;align-items:flex-start}
+.logs{background:white;border:1px solid #777;flex:1;min-width:760px;height:100%;box-shadow:0 3px 12px #0003}
+details{flex:0 0 clamp(280px,24vw,360px);max-height:100%;overflow:auto;margin:0;box-shadow:0 3px 10px #0002}
+summary{position:sticky;top:0;background:#eef8ff;line-height:28px;font-size:16px}
+summary::after{font-size:14px}
+article p,article ol{margin-bottom:14px}
+article b{display:inline-block;margin-bottom:4px}
+article li+li{margin-top:8px}
+article footer{padding-top:10px;border-top:1px solid #eee}
+section{min-width:740px;padding:16px}
+@media(max-width:1260px){form{padding:14px 10px}select{margin-right:8px}#country{width:130px;margin-right:6px}td{font-size:13px;overflow-wrap:anywhere}small{font-size:13px}th{font-size:14px}}
+details{border:2px solid #e52c30;border-radius:8px}
+#records small:not(:empty){width:fit-content;max-width:100%;margin:3px auto 0;padding:1px 5px;border:2px solid #e52c30;border-radius:10px;line-height:20px}
+</style>
+<nav>会员日志 用户信息审核 (新)升级日志 排行榜 代理查询配置 设置代理下级标识 重绑提现账号 清除绑定手机 非正常用户 返水黑名单 临时返水黑名单<br>会员管理 动态审核 清理支付宝账号 CGpay提现账号列表 EGpay提现账号列表</nav>
+<aside>用户： <input disabled value="wan001">　提现账号： <input disabled placeholder="提现账号"><br>会员分类： <select disabled><option>全部玩家</option></select> 时间： <input disabled value="2026-12-30"><hr>
+<table><thead><tr><th>会员 ID</th><th>账号</th><th>注册时间</th><th>会员状态</th><th>操作</th></tr></thead><tbody><tr><td>57691</td><td>wan001</td><td>2026-12-20</td><td>正常</td><td><button onclick="logBox.showModal()">会员行为日志</button></td></tr></tbody></table></aside>
+<dialog id="logBox" aria-labelledby="heading">
+<div class="logs"><header id="heading"><button aria-label="关闭" onclick="logBox.close()">×</button>ID: 57691,账号: wan001 -- 会员行为日志</header>
+<main>----耗时0.547
+<section>
+
+<form id="filters">
+<label>行为分类：<select id="category"><option value="">所有行为分类</option><option>密码管理</option><option>提现账号</option><option>登录</option></select></label>
+<label>会员行为：<select id="action"><option value="">所有行为</option><option>修改登录密码</option><option>修改资金密码</option><option>添加提现账号</option><option>会员登录</option></select></label>
+<label>国家:<input id="country"></label> <label for="province">省份:</label><br>
+<input id="province"><label>IP:<input id="address"></label><br>
+时间： <input aria-label="开始时间" id="startDate" value="2026-12-20" required> - <input aria-label="结束时间" id="endDate" value="2026-12-30" required><button>搜索</button><span id="hint" role="status">查询时间跨度最多两个月</span>
+</form>
+<table><colgroup><col style="width:27%"><col style="width:18%"><col style="width:21%"><col style="width:19%"><col style="width:15%"></colgroup>
+<thead><tr><th>ID　/ 操作时间</th><th>会员行为</th><th>操作状态</th><th>用户IP / 归属地</th><th>客户端 / 接口编号</th></tr></thead>
+<tbody id="records"></tbody></table>
+</section></main></div><details open>
+<summary>需求说明</summary>
+<article>
+<p><b>三、需求背景及现状</b><br>部分玩家刚修改密码或添加提现账号，便反馈忘记密码、原手机号已停用。目前，部分提现账号绑定及自助改密操作需要接收短信验证码，现有日志仅显示行为名称，客服难以核对具体操作。</p>
+<p><b>四、需求目的</b><br>帮助客服核对玩家近期操作与其反馈是否一致，为处理账号信息修改申请提供依据。</p>
+<b>五、功能描述及规则</b>
+<ol>
+<li>在“会员行为”列的“添加提现账号”下方显示实际添加的账号类型，例如支付宝、微信或银行卡。</li>
+<li>在“修改登录密码”和“修改资金密码”下方显示本次使用的修改方式，即短信验证码或旧密码。</li>
+</ol>
+<footer><b>审核提示：</b>请结合操作状态核对记录。仅凭提现账号类型无法确认是否使用过短信验证码，历史验证成功也不能证明手机号当前仍可用。</footer>
+</article>
+</details></dialog>
+<script>
+const rows=[
+['修改登录密码','短信验证码','30 22:31:23.668000','2712e6c2','H01A07'],
+['添加提现账号','支付宝','30 21:15:06.660000','b628e0c2','W01A02'],
+['修改资金密码','旧密码','30 17:41:23.907000','fcbb0a32','H01A08'],
+['添加提现账号','微信','30 14:41:19.240000','84ddc731','W01A03'],
+['添加提现账号','银行卡','29 16:40:44.052000','5732ad2f','W01A01'],
+['修改登录密码','旧密码','29 12:05:10.724000','15b16bc4','H01A07'],
+['修改资金密码','短信验证码','28 11:11:24.012000','45ced312','H01A08'],
+['会员登录','','28 10:59:03.114000','352a3b14','F01A01']
+]
+function render(e){
+e?.preventDefault()
+const val=id=>document.getElementById(id).value.trim()
+const a=val('startDate'),b=val('endDate')
+const valid=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&isFinite(Date.parse(s))&&new Date(s).toISOString().startsWith(s)
+let msg=''
+if(!valid(a)||!valid(b))msg='请输入有效日期（YYYY-MM-DD）'
+else if(a>b)msg='开始时间不能晚于结束时间'
+else{
+let limit=new Date(a),d=limit.getUTCDate()
+limit.setUTCMonth(limit.getUTCMonth()+3,0)
+limit.setUTCDate(Math.min(d,limit.getUTCDate()))
+if(new Date(b)>limit)msg='查询时间跨度最多两个月'
+}
+hint.textContent=msg||'查询时间跨度最多两个月'
+hint.style.color=msg?'#c33':''
+if(msg)return
+records.innerHTML=rows.map(([name,detail,time,id,code],i)=>{
+const date='2026-12-'+time.slice(0,2),cat=name.startsWith('修改')?'密码管理':detail?'提现账号':'登录'
+if(date<a||date>b||val('category')&&val('category')!==cat||val('action')&&val('action')!==name||!'越南'.includes(val('country'))||!'胡志明市'.includes(val('province'))||!'14.187.212.128'.includes(val('address')))return ''
+return `<tr><td>${id}-da63-113f-10a8-<br>3997c5f5b73${i}<br>2026-12-${time}</td><td>${name}<small>${detail?(cat==='密码管理'?'修改方式：':'账号类型：')+detail:''}</small></td><td>success</td><td>14.187.212.128<br>越南-胡志明市-胡志明<br>VNPT</td><td>ios-h5<br>${code}</td></tr>`
+}).join('')||'<tr><td colspan="5">暂无符合条件的日志</td></tr>'
+}
+filters.onsubmit=render
+render()
+logBox.showModal()
+</script></html>
