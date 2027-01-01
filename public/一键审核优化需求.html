@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动记录 · 一键审核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#374455;font:13px/1.6 Arial,"Microsoft YaHei",sans-serif;min-width:1100px}header,.row,.bar,section,label,footer{display:flex;align-items:center}header{background:linear-gradient(105deg,#28b6f5,#81d2ee 60%,#339cee);height:44px;color:white;padding:0 16px;gap:12px}header strong{font-size:16px}small{font-size:12px;margin-left:auto}aside{float:left;width:148px;border-right:1px solid #ddd;background:#fafbfc;min-height:calc(100vh - 44px)}aside div{padding:10px;border-bottom:1px solid #e8ebee}aside span{float:right}aside .sub{background:white;padding-left:21px;font-size:12px}.active,aside .active{color:#098ccf;background:#e8f5fe;font-weight:bold}main{margin-left:148px}nav{border-bottom:1px solid #ddd;color:#158bc6}nav b{display:inline-block;padding:8px 24px}article{padding:0 18px}.links{display:flex;flex-wrap:wrap;gap:4px 20px;color:#128cca;padding:16px 6px 10px;border-bottom:1px solid #ddd}.links span{padding:4px 0}.links .chosen{color:#364250;box-shadow:0 0 0 1px #d7dfe6;border-radius:3px;padding:4px 10px}section{margin:16px 0;background:#f6f7f9;border:1px solid #e5e8eb;border-radius:4px;padding:16px;flex-wrap:wrap;gap:10px 14px}label{gap:5px;white-space:nowrap}input,select,button{font:inherit;border-radius:3px;height:30px;padding:0 9px;border:1px solid #d4d9df;background:white;color:inherit;width:105px}select,button{cursor:pointer}button{width:auto;background:#199ce1;color:white;border-color:#1597da;padding:0 13px;white-space:nowrap}button:hover:enabled{filter:brightness(.94)}button:disabled{color:#929ba6;background:#edf0f3;border-color:#d9dee4;cursor:not-allowed}#type{border-color:#46a9e4}#type:focus{outline:2px solid #bfe6ff}.row,.bar,footer{gap:8px;flex-wrap:wrap}.bar{justify-content:space-between}.secondary button{background:white;color:#168ccc;border-color:#add7f0;font-size:12px;padding:0 8px}.danger{background:#ed721c;border-color:#e06916}.divider{height:22px;border-left:1px solid #ddd;margin:0 3px}#reason{color:#647184;font-size:13px}#reason:before{content:'i';display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;border:1px solid #8896a7;border-radius:50%;font: bold 12px/14px Georgia;margin-right:5px}.stats{text-align:center;margin:16px 0 10px;font-size:12px;line-height:1.9;color:#687382}table{width:100%;border-collapse:collapse;text-align:center;font-size:12px}th,td{border:1px solid #e2e6ec;padding:9px 5px}th{background:#f8fafc;font-weight:500}td{height:120px;color:#8995a3}th input{width:14px;height:14px}dialog{width:370px;padding:22px;border:0;border-radius:8px;color:inherit;box-shadow:0 10px 40px #14233830}dialog::backdrop{background:#192b434f}h3{margin:0}footer{justify-content:flex-end;margin-top:22px}
+
+.mark{position:relative;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.mark:after{content:"";position:absolute;inset:-7px -9px;border:2px solid #e32636;border-radius:50px;pointer-events:none}
+.mark:before{content:attr(data-num);position:absolute;top:-16px;left:-13px;background:#e32636;color:white;border-radius:50%;width:19px;line-height:19px;text-align:center;font-weight:bold;pointer-events:none}
+section{row-gap:20px;padding-top:22px;margin-bottom:26px}.bar{row-gap:18px}.mark[data-num="2"]{margin:0 9px}
+.notes{margin:24px 0;padding:16px 20px;border:1px solid #f2ced1;background:#fffafa;border-radius:6px}.notes h3{margin-bottom:10px}.notes p{margin:7px 0}.notes b{display:inline-block;border-radius:50%;background:#e32636;color:white;width:19px;line-height:19px;text-align:center;margin-right:9px}
+</style>
+<header><strong>群版本平台管理系统</strong> v0.22　 ⌂　 ▦　 ✎ <small>提现催单：0　 优惠大厅待审核预警(0)　 异常用户列表：0　 挂起计时 30:00　 │　 您好，momo01 ▾</small></header>
+<aside><div style="color:#8995a3">⚲　搜索菜单</div><div>▤　账务中心<span>›</span></div><div class="active">◈　活动管理<span>⌄</span></div><div class="sub active">›　活动记录</div><div class="sub">›　活动待审核预警</div><div class="sub">›　发现活动管理</div><div class="sub">›　金流活动模板</div><div>▣　邀请好友<span>›</span></div><div>▤　合营代理管理<span>›</span></div><div>◉　活动管理<span>›</span></div><div>▥　电销管理<span>›</span></div><div>▧　代理公告<span>›</span></div><div>◎　彩票管理<span>›</span></div><div>◫　返水中心<span>›</span></div><div>◇　游戏管理<span>›</span></div></aside>
+<main><nav><b>首页</b><b class="active">活动记录　×</b></nav><article>
+<div class="links" id="links"></div>
+<section>
+<label>会员UID<input placeholder="uid"></label>
+<label class="mark" data-num="1">活动类型<select id="type"><option>全部</option><option>月活动</option><option>日活动</option></select></label>
+<label>日活动类型<select><option>全部</option></select></label>
+<label>审核状态<select><option>待审核</option><option>全部</option></select></label>
+<label>领取时间<input placeholder="开始时间">至<input placeholder="结束时间"></label>
+<label>会员标识<select><option>全部</option></select></label>
+<label>数据生成时间<input value="2026-12-22">至<input placeholder="结束时间"></label>
+<label>审核时间<input placeholder="开始时间">至<input placeholder="结束时间"></label>
+<label>标识颜色<select><option>全部</option></select></label>
+<label>每页条数<select style="width:65px"><option>10</option><option>20</option></select></label><button>搜索</button>
+</section>
+<div class="bar"><div class="row"><button>全部通过</button><button class="danger">全部拒绝</button><i class="divider"></i><div class="mark" data-num="2"><button disabled id="review" aria-describedby="reason">一键审核</button><span id="reason" role="status">使用一键审核，请选择活动类型（月活动或日活动）</span></div></div>
+<div class="row secondary"><button>月生成记录</button><button>日生成记录</button><button>一键导出Excel</button><button>编辑活动规则</button><button>自动审核设置（旧活动）</button></div></div>
+<div class="stats">生成总数/总额：0 / 0.00<br>审核中总数/总额：0 / 0.00　　 审核通过总数/总额：0 / 0.00　　 审核驳回总数/总额：0 / 0.00　　 领取成功总数/总额：0 / 0.00</div>
+<table><thead><tr id="heads"><th><input type="checkbox" disabled></th></tr></thead><tbody><tr><td colspan="22">还没有记录哦</td></tr></tbody></table>
+<div class="notes"><h3>需求说明 · 一键审核</h3>
+<p><b>1</b><strong>活动类型</strong>　默认选择“全部”。只有单独选择“月活动”或“日活动”时，才可使用一键审核。</p>
+<p><b>2</b><strong>一键审核</strong>　选择“全部”时，按钮置灰且不可点击，右侧显示“使用一键审核，请选择活动类型（月活动或日活动）”。</p>
+<p style="margin-left:28px">选择“月活动”或“日活动”后，按钮立即变为蓝色并允许点击，提示同步隐藏。切回“全部”时恢复置灰和提示，无需点击“搜索”。</p></div></article></main>
+<dialog id="popup"><h3>一键审核</h3><p id="msg"></p><footer><button onclick="this.closest('dialog').close()">知道了</button></footer></dialog>
+<script>
+const byId=id=>document.getElementById(id)
+for(const name of '活动默认页 2025除夕存钱罐 新春秒秒28狂欢下注 电子游戏盈亏送彩金 秒秒投注送好礼 幸运大转盘 CG红包接好运 双旦盈利赢奖活动 世界杯注册助力计划 世界杯邀好友闯关 合营新人扶持计划 会员日进斗金狂赚 虚拟币充值喜运送 虚拟币ERC提现送豪礼 新增模板活动4 新增模板活动3 新增模板活动2 新增模板活动 金流 金流全渠道活动3 金流充值活动测试 双旦豪礼·签到有惊喜 双旦狂欢幸运礼包'.split(' ')){
+ const item=document.createElement('span');item.textContent=name;if(name==='秒秒投注送好礼')item.className='chosen';byId('links').append(item)
+}
+for(const title of 'UID/用户名/标识 统计日期 活动类型 月有效期数 月投注金额 月投注金额/有效期数 对压下注期数/占比 四组合下注期数/占比 日投注量 奖励类型 奖励金额 前三合计金额/占比 相拉分布/占比 指定金额以内投注占比 生成时间 审核时间 领取时间 审核状态 审核人 备注 操作'.split(' ')){
+ const cell=document.createElement('th');cell.textContent=title;byId('heads').append(cell)
+}
+const typeSelect=byId('type'),reviewBtn=byId('review')
+function sync(){
+ const allowed=['月活动','日活动'].includes(typeSelect.value)
+ reviewBtn.disabled=!allowed
+ byId('reason').hidden=allowed
+}
+typeSelect.onchange=sync
+window.onpageshow=sync
+sync()
+reviewBtn.onclick=()=>{
+ sync()
+ if(reviewBtn.disabled)return
+ byId('msg').textContent='当前选择的是“'+typeSelect.value+'”，暂无待审核记录。'
+ byId('popup').showModal()
+}
+</script></html>
